@@ -22,7 +22,7 @@ with Mute():
     from maxatac.analyses.prepare import run_prepare
     from maxatac.analyses.threshold import run_thresholding
     from maxatac.analyses.data import run_data
-    from maxatac.analyses.compress import change_bigWig_compression_level
+    from maxatac.analyses.rezoom import change_bigWig_maxZooms_level
 
 from maxatac.utilities.constants import (DEFAULT_TRAIN_VALIDATE_CHRS,
                                          LOG_LEVELS,
