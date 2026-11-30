@@ -70,7 +70,7 @@ def get_parser():
     
     There are currently parsers for the following subcommands:
     average, train, predict, normalize, data, variants, benchmark,
-    threshold, peaks, prepare, compress
+    threshold, peaks, prepare, rezoom
     
     Returns:
         argparse object
@@ -1199,7 +1199,7 @@ def get_parser():
                                dest = "input_bigWig",
                                type = str,
                                required = True,
-                               help = "The path to the bigWig file to be (de)compressed."
+                               help = "The path to the bigWig file to be adjusted."
                                )
 
     rezoom_parser.add_argument("-cs", "--chrom_sizes",
