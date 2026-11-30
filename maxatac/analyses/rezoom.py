@@ -6,9 +6,9 @@ import logging
 from maxatac.utilities.system_tools import get_dir
 from maxatac.utilities.genome_tools import build_chrom_sizes_dict
 
-def change_bigWig_compression_level(args):
+def change_bigWig_maxZooms_level(args):
     """
-    Generates (un)compressed bigWig files using the --max_zooms parameter option in pyBigWig.
+    Adjust maxZooms level for bigWig files using the --max_zooms parameter option in pyBigWig.
 
     Args:
         input_bigWig (str): The path to a bigWig file that should be compressed with this function.
