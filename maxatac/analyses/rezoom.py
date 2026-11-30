@@ -42,10 +42,6 @@ def change_bigWig_maxZooms_level(args):
     logging.info("Input file size: %d Mb.\n" % (input_file_size))
     
     with pyBigWig.open(input_bigWig) as input_bigWig, pyBigWig.open(output_path, "w") as output_bigWig:
-        # Check that the input bigWig file is a bigWig file (from Xiaoting's code).
-        if not input_bigWig.isBigWig():
-            sys.exit(f"Not a bigWig file: {in_path}")
-            
         # Make the bigWig header using the specified chrom sizes dictionary and chromosomes, then add it to 
         # the output bigWig file with the user-specified maxZooms level.
         logging.info("Now writing the header for the bigWig file.")
