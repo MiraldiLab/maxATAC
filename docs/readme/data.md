@@ -2,20 +2,28 @@
 
 The `data` function downloads the reference data and models that the other functions look for by default under `~/opt/maxatac/data`:
 
-* the [quant-maxATAC_data](https://github.com/MiraldiLab/quant-maxATAC_data) repository (blacklists, chromosome sizes, quant-maxATAC TF models with their `*_cross_celltype.tsv` threshold calibration tables, and the `prepare` shell scripts), cloned into `~/opt/maxatac/data`
+* the [quant-maxATAC_data](https://github.com/MiraldiLab/quant-maxATAC_data) repository (blacklists, chromosome sizes, TF models with their threshold calibration tables, and the `prepare` shell scripts), cloned into `~/opt/maxatac/data`. The models are kept in two folders, so neither set overwrites the other:
+  * `models-v2/<TF>/`: the quant-maxATAC models and `<TF>_cross_celltype.tsv` tables, used by default (`--model_version v2` in [`predict`](./predict.md#--model_version))
+  * `models-v1/<TF>/`: the maxATAC v1 (binary) models and `<TF>_validationPerformance_vs_thresholdCalibration.tsv` tables, used with `--model_version v1`
 * the UCSC `.2bit` genome sequence for each requested genome, downloaded into `~/opt/maxatac/data/<genome>/`
 
 `git` and `wget` must be on your PATH.
 
 ## Overwriting existing data and maxATAC v1 models
 
-quant-maxATAC uses its own data repository instead of the maxATAC v1 [maxATAC_data](https://github.com/MiraldiLab/maxATAC_data) repository. If `~/opt/maxatac/data` already exists, `maxatac data` lists what is installed there (the source repository and how many models look like v1 binary models) and asks for confirmation before replacing it. The whole directory is replaced, **including any maxATAC v1 models**. Answer anything other than `y` to leave it untouched.
+quant-maxATAC uses its own data repository instead of the maxATAC v1 [maxATAC_data](https://github.com/MiraldiLab/maxATAC_data) repository. If `~/opt/maxatac/data` already exists, `maxatac data` lists what is installed there (the source repository and how many models are in `models-v2/`, `models-v1/` and any old `models/` folder) and asks before replacing it:
+
+```
+The download will overwrite ~/opt/maxatac/data. Continue? [y/N]
+```
+
+The whole directory is replaced, **including any models it contains**. Answer anything other than `y` to leave it untouched.
 
 * The new data is cloned into a temporary directory first; the old directory is only removed once the clone has succeeded.
 * `.2bit` files already present are kept, so they are not downloaded again.
 * Without a terminal to answer the prompt (e.g. in a script or Docker build), `maxatac data` stops with an error unless `--yes` is given.
 
-If you are still interested in using the maxATAC v1 models with quant-maxATAC, let us know on the [issue tracker](https://github.com/MiraldiLab/quant-maxATAC/issues).
+To use the maxATAC v1 models from `models-v1/`, run `predict` and `peaks` with `--model_version v1`.
 
 ## Example
 
@@ -49,7 +57,7 @@ Releases are tagged with the same name in both repositories, following [PEP 440]
 
 ### `-y`, `--yes`
 
-Overwrite an existing data directory, including any maxATAC v1 models, without asking for confirmation.
+Overwrite an existing data directory, including any models it contains, without asking for confirmation.
 
 ### `--loglevel`
 

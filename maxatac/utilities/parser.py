@@ -50,7 +50,10 @@ from maxatac.utilities.constants import (DEFAULT_TRAIN_VALIDATE_CHRS,
                                          QUANT_LOSS,
                                          QUANT_LOSSES,
                                          QUANT_TARGET_SCALE_FACTOR,
-                                         MAXATAC_DATA_REPO
+                                         MAXATAC_DATA_REPO,
+                                         MODEL_VERSIONS,
+                                         DEFAULT_MODEL_VERSION,
+                                         MODEL_DIRS
                                          )
 
 
@@ -295,6 +298,19 @@ def get_parser():
                        help="Trained maxATAC model .h5 file."
                        )
 
+    predict_parser.add_argument("--model_version",
+                                dest="model_version",
+                                type=str,
+                                choices=MODEL_VERSIONS,
+                                default=DEFAULT_MODEL_VERSION,
+                                help="Model set to use. v2: quant-maxATAC models and <TF>_cross_celltype.tsv "
+                                     "calibration tables, from " + MODEL_DIRS["v2"] + "/ in the data directory. "
+                                     "v1: maxATAC v1 (binary) models and "
+                                     "<TF>_validationPerformance_vs_thresholdCalibration.tsv tables, from " +
+                                     MODEL_DIRS["v1"] + "/. Decides where --tf_name looks and how --cutoff_file "
+                                     "is read. Default: " + DEFAULT_MODEL_VERSION
+                                )
+
     # Deprecated no-op kept so older command lines still parse: whether a prediction is
     # quantitative follows from the model given via --tf_name/--model, not from a flag.
     predict_parser.add_argument("--quant",
@@ -430,10 +446,11 @@ def get_parser():
                                 dest="cutoff_type",
                                 default="F1",
                                 type=str,
-                                choices=["Precision", "Recall", "F1", "Peak_Recall"],
+                                choices=["Precision", "Recall", "F1", "Peak_Recall", "log2FC"],
                                 help="Metric whose calibration grid is used to pick the peak calling \
                                       threshold. Peak_Recall is the fraction of unique ChIP-seq peaks \
-                                      recovered. Default: F1"
+                                      recovered (v2 tables only); log2FC is log2(precision / random \
+                                      precision) (v1 tables only). Default: F1"
                                 )
 
     predict_parser.add_argument("-cv", "-cutoff_value", "--cutoff_value",
@@ -446,11 +463,13 @@ def get_parser():
     predict_parser.add_argument("-cf", "-cutoff_file", "--cutoff_file",
                                 dest="cutoff_file",
                                 type=str,
-                                help="Threshold calibration table (<prefix>_cross_celltype.tsv) written by \
-                                      `maxatac threshold`, used to turn --cutoff_type/--cutoff_value into a \
-                                      peak calling threshold on the prediction-score scale. Resolved from the \
-                                      bundled table in /data/models when --tf_name is used; an explicit path \
-                                      always wins. Without it, peak calling is skipped."
+                                help="Threshold calibration table used to turn --cutoff_type/--cutoff_value \
+                                      into a peak calling threshold on the prediction-score scale: \
+                                      <prefix>_cross_celltype.tsv from `maxatac threshold` for v2, or a v1 \
+                                      <TF>_validationPerformance_vs_thresholdCalibration.tsv with \
+                                      --model_version v1. Resolved from the bundled table of --model_version \
+                                      when --tf_name is used; an explicit path always wins. Without it, peak \
+                                      calling is skipped."
                                 )
 
     predict_parser.add_argument("-skip_call_peaks", "--skip_call_peaks",
@@ -1072,8 +1091,9 @@ def get_parser():
     peaks_parser.set_defaults(func=run_call_peaks)
 
     # Add arguments to the parser
+    # dest values must match run_call_peaks: args.prefix and args.output
     peaks_parser.add_argument("-n", "--name", "-prefix", "--prefix",
-                              dest="name",
+                              dest="prefix",
                               type=str,
                               required=False,
                               help="Output prefix filename. Defaults: remove .bw extension."
@@ -1087,7 +1107,7 @@ def get_parser():
                               )
 
     peaks_parser.add_argument("-o", "--output",
-                              dest="output_directory",
+                              dest="output",
                               type=str,
                               default="./peaks",
                               help="Output directory."
@@ -1104,10 +1124,11 @@ def get_parser():
                               dest="cutoff_type",
                               default="F1",
                               type=str,
-                              choices=["Precision", "Recall", "F1", "Peak_Recall"],
+                              choices=["Precision", "Recall", "F1", "Peak_Recall", "log2FC"],
                               help="Metric whose calibration grid is used to pick the peak calling \
                                     threshold. Peak_Recall is the fraction of unique ChIP-seq peaks \
-                                    recovered. Default: F1"
+                                    recovered (v2 tables only); log2FC is log2(precision / random \
+                                    precision) (v1 tables only). Default: F1"
                               )
 
     peaks_parser.add_argument("-cutoff_value", "--cutoff_value",
@@ -1121,7 +1142,19 @@ def get_parser():
                               required=True,
                               dest="cutoff_file",
                               type=str,
-                              help="Cutoff file provided in /data/models"
+                              help="Threshold calibration table: <TF>_cross_celltype.tsv (v2, in " +
+                                   MODEL_DIRS["v2"] + "/<TF>/ of the data directory) or, with --model_version "
+                                   "v1, <TF>_validationPerformance_vs_thresholdCalibration.tsv (in " +
+                                   MODEL_DIRS["v1"] + "/<TF>/)"
+                              )
+
+    peaks_parser.add_argument("--model_version",
+                              dest="model_version",
+                              type=str,
+                              choices=MODEL_VERSIONS,
+                              default=DEFAULT_MODEL_VERSION,
+                              help="Format of --cutoff_file: v2 for quant-maxATAC tables, v1 for maxATAC v1 "
+                                   "tables. Default: " + DEFAULT_MODEL_VERSION
                               )
 
     peaks_parser.add_argument("-chromosomes",

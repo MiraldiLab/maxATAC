@@ -10,11 +10,12 @@ import multiprocessing
 import pybedtools
 from multiprocessing import Pool, Manager
 from maxatac.utilities.system_tools import get_dir, Mute
-from maxatac.utilities.constants import INPUT_CHANNELS, INPUT_LENGTH
+from maxatac.utilities.constants import INPUT_CHANNELS, INPUT_LENGTH, MODEL_DIRS, CALIBRATION_TABLE_SUFFIXES, \
+    BP_RESOLUTION
 
 with Mute():
     from maxatac.utilities.genome_tools import build_chrom_sizes_dict
-    from maxatac.utilities.peak_tools import get_threshold
+    from maxatac.utilities.peak_tools import get_threshold, call_peaks, write_peaks
     from maxatac.utilities.prediction_tools import write_predictions_to_bigwig, \
         create_prediction_regions, make_stranded_predictions
 
@@ -49,13 +50,15 @@ def run_prediction(args):
     # Start Timer
     startTime = timeit.default_timer()
 
-    # If the user provides the TF name,
+    # If the user provides the TF name, use the model and calibration table bundled for --model_version:
+    # v2 (quant-maxATAC) in models-v2/<TF>/, v1 (maxATAC v1, binary) in models-v1/<TF>/
     if args.TF:
-        model_files = glob.glob(os.path.join(args.DATA_PATH, "models", args.TF, args.TF + "*.h5"))
+        model_dir = os.path.join(args.DATA_PATH, MODEL_DIRS[args.model_version], args.TF)
+        model_files = glob.glob(os.path.join(model_dir, args.TF + "*.h5"))
 
         if not model_files:
             raise FileNotFoundError(
-                f"No model (*.h5) found for {args.TF} in {os.path.join(args.DATA_PATH, 'models', args.TF)}. "
+                f"No {args.model_version} model (*.h5) found for {args.TF} in {model_dir}. "
                 "Download the models with `maxatac data`, or pass a model with --model."
             )
 
@@ -63,15 +66,14 @@ def run_prediction(args):
 
         # An explicitly provided --cutoff_file wins; only fall back to the bundled table.
         if not args.cutoff_file:
-            cutoff_files = glob.glob(
-                os.path.join(args.DATA_PATH, "models", args.TF, args.TF + "*_cross_celltype.tsv")
-            )
+            table_suffix = CALIBRATION_TABLE_SUFFIXES[args.model_version]
+            cutoff_files = glob.glob(os.path.join(model_dir, args.TF + "*" + table_suffix))
 
             if not cutoff_files:
                 raise FileNotFoundError(
-                    f"No threshold calibration table (*_cross_celltype.tsv) found for {args.TF} in "
-                    f"{os.path.join(args.DATA_PATH, 'models', args.TF)}. Generate one with "
-                    "`maxatac threshold`, or pass one with --cutoff_file."
+                    f"No {args.model_version} threshold calibration table (*{table_suffix}) found for "
+                    f"{args.TF} in {model_dir}. Generate one with `maxatac threshold`, or pass one with "
+                    "--cutoff_file."
                 )
 
             args.cutoff_file = cutoff_files[0]
@@ -81,14 +83,15 @@ def run_prediction(args):
 
     logging.info(f"Using maxATAC model: {args.model} to make predictions")
 
-    call_peaks = bool(args.cutoff_file) and args.skip_call_peaks is False
+    peak_calling = bool(args.cutoff_file) and args.skip_call_peaks is False
 
-    if call_peaks:
+    if peak_calling:
         # Resolve the threshold up front: an unusable cutoff type/value combination should
         # fail now rather than after inference and the bigwig write have completed.
         thresh = get_threshold(cutoff_file=args.cutoff_file,
                                cutoff_type=args.cutoff_type,
-                               cutoff_val=args.cutoff_value)
+                               cutoff_val=args.cutoff_value,
+                               model_version=args.model_version)
 
     elif args.skip_call_peaks:
         logging.info("Skipping peak calling: --skip_call_peaks was set")
@@ -173,10 +176,9 @@ def run_prediction(args):
                                 max_zooms = args.max_zooms
                                 )
 
-    # If a cutoff file is provided, call peaks
-    if call_peaks:
-        args.input_bigwig = outfile_name_bigwig
-
+    # If a cutoff file is provided, call peaks on the bigwig just written, with the same code as `maxatac peaks`
+    # (-i <name>.bw --bin_size 32 and the same cutoff), so both give the same peaks
+    if peak_calling:
         peaks_filename = os.path.join(output_directory, args.name + "_peaks.bed")
 
         logging.info(f"Writing predictions to a BED file: {peaks_filename}" +
@@ -185,27 +187,10 @@ def run_prediction(args):
                      f"\n Corresponding Threshold for Cutoff Type and Value discovered: {thresh}" +
                      f"\n Output filename: {peaks_filename}")
 
-        logging.debug(f"Filtering predictions by threshold score.")
-        prediction_bedgraph = prediction_bedgraph[prediction_bedgraph["score"] >= thresh]
+        peaks_df = call_peaks(outfile_name_bigwig, chrom_list, thresh, bin_size=BP_RESOLUTION, processes=n_workers)
 
-        # Convert the dataframe to a bedtools object
-        peaks_bedtool = pybedtools.BedTool.from_dataframe(prediction_bedgraph)
-
-        # Sort the bed intervals
-        sorted_peaks = peaks_bedtool.sort()
-
-        # Merge overlapping intervals
-        merged_peaks = sorted_peaks.merge(c=4, o="max")
-
-        # Convert bedtool object to dataframe
-        prediction_bed = merged_peaks.to_dataframe()
-
-        logging.debug(f"Writing BED file.")
-        # Write dataframe to a bed format file
-        prediction_bed.to_csv(peaks_filename,
-                  sep="\t",
-                  index=False,
-                  header=False)
+        logging.debug(f"Writing {len(peaks_df)} peaks to the BED file.")
+        write_peaks(peaks_df, peaks_filename)
 
     # Measure end time of training
     stopTime = timeit.default_timer()

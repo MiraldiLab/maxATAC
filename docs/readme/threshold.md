@@ -2,7 +2,7 @@
 
 The `threshold` function calibrates prediction-score thresholds for a model against binary gold standards and writes the **threshold calibration table** (`<prefix>_cross_celltype.tsv`) that [`maxatac predict`](./predict.md) and [`maxatac peaks`](./peaks.md) use to turn a requested precision, recall or F1 into a cutoff on the prediction track.
 
-Because quantitative models output predicted ChIP-seq signal rather than probabilities, the calibrated thresholds are on the predicted-signal scale of the model used. A table must therefore be generated from predictions of the model (or an equivalently scaled model) it will be applied to. The tables distributed with the quant-maxATAC models live in `~/opt/maxatac/data/models/<TF>/`.
+Because quantitative models output predicted ChIP-seq signal rather than probabilities, the calibrated thresholds are on the predicted-signal scale of the model used. A table must therefore be generated from predictions of the model (or an equivalently scaled model) it will be applied to. The tables distributed with the quant-maxATAC models live in `~/opt/maxatac/data/models-v2/<TF>/`.
 
 ## Approach
 

@@ -29,6 +29,14 @@ MAXATAC_DATA_REPO = "https://github.com/MiraldiLab/quant-maxATAC_data.git"
 # Where users can ask for the maxATAC v1 (binary) models to be supported again
 V1_MODELS_WISHLIST_URL = "https://github.com/MiraldiLab/quant-maxATAC/issues"
 
+# Model sets in the data repository, chosen with --model_version. v2: the quant-maxATAC models in models-v2/,
+# with <TF>_cross_celltype.tsv tables from `maxatac threshold`. v1: maxATAC v1 (binary) models in models-v1/, with
+# <TF>_validationPerformance_vs_thresholdCalibration.tsv tables (Standard_Thresh, Monotonic_Avg_* columns).
+MODEL_VERSIONS = ("v2", "v1")
+DEFAULT_MODEL_VERSION = "v2"
+MODEL_DIRS = {"v2": "models-v2", "v1": "models-v1"}
+CALIBRATION_TABLE_SUFFIXES = {"v2": "_cross_celltype.tsv", "v1": "_validationPerformance_vs_thresholdCalibration.tsv"}
+
 # build processing script path names
 prepare_atac_script_dir = os.path.join(maxatac_data_path, "scripts", "ATAC",
                                        "ATAC_bowtie2_pipeline.sh")  # bulk processing script

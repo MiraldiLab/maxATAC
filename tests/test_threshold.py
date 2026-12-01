@@ -75,3 +75,45 @@ def test_get_threshold_breaks_ties_on_f1(tmp_path):
     ])
 
     assert get_threshold(table, "Recall", 0.5) == pytest.approx(0.8)
+
+
+def _write_v1_table(path):
+    # maxATAC v1 layout (<TF>_validationPerformance_vs_thresholdCalibration.tsv): one row per threshold
+    pd.DataFrame({
+        "Standard_Thresh": [0.1, 0.2, 0.3, 0.4, 0.5],
+        "Monotonic_Avg_Precision": [0.20, 0.40, 0.60, 0.80, 0.90],
+        "Monotonic_Avg_Recall": [0.95, 0.85, 0.70, 0.50, 0.20],
+        "Monotonic_Avg_log2FC": [1.0, 2.0, 2.6, 3.0, 3.2],
+        "Avg_F1": [0.33, 0.54, 0.65, 0.62, 0.33],
+    }).to_csv(path, sep="\t", index=False)
+    return str(path)
+
+
+def test_get_threshold_v1_table(tmp_path):
+    table = _write_v1_table(tmp_path / "CTCF_validationPerformance_vs_thresholdCalibration.tsv")
+
+    # Precision and log2FC: lowest threshold reaching the value
+    assert get_threshold(table, "Precision", 0.6, model_version="v1") == pytest.approx(0.3)
+    assert get_threshold(table, "log2FC", 2.5, model_version="v1") == pytest.approx(0.3)
+    # Recall: highest threshold still reaching it
+    assert get_threshold(table, "Recall", 0.7, model_version="v1") == pytest.approx(0.3)
+    # F1: max F1 without a value, closest F1 above the value with one
+    assert get_threshold(table, "F1", None, model_version="v1") == pytest.approx(0.3)
+    assert get_threshold(table, "F1", 0.6, model_version="v1") == pytest.approx(0.4)
+
+    with pytest.raises(ValueError, match="highest Precision it reaches is 0.900"):
+        get_threshold(table, "Precision", 0.95, model_version="v1")
+
+    with pytest.raises(ValueError, match="not available in maxATAC v1 tables"):
+        get_threshold(table, "Peak_Recall", 0.5, model_version="v1")
+
+
+def test_get_threshold_rejects_the_other_format(tmp_path):
+    v1_table = _write_v1_table(tmp_path / "v1.tsv")
+    v2_table = _write_table(tmp_path / "v2.tsv", [["Precision", 0.70, 0.70, 0.60, 0.5, 0.65]])
+
+    with pytest.raises(ValueError, match="use --model_version v1"):
+        get_threshold(v1_table, "Precision", 0.5)
+
+    with pytest.raises(ValueError, match="use --model_version v2"):
+        get_threshold(v2_table, "Precision", 0.5, model_version="v1")

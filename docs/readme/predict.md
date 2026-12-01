@@ -23,13 +23,13 @@ maxatac predict -m CTCF_quant.h5 --signal GM12878_IS_slop20_RP20M_minmax01.bw -n
 | Filename              | Description                                                                                                         |
 |-----------------------|---------------------------------------------------------------------------------------------------------------------|
 | `<name>.bw`           | Predicted signal track at 32 bp resolution. Overlapping sliding-window predictions are averaged.                    |
-| `<name>_peaks.bed`    | Bins with a score ≥ the calibrated threshold, merged into intervals (column 4 = max score). Only written when a calibration table is available and `--skip_call_peaks` is not set. |
+| `<name>_peaks.bed`    | 32 bp bins of `<name>.bw` with a score ≥ the calibrated threshold, merged into intervals (column 4 = max score); the same as [`maxatac peaks`](./peaks.md) `--bin_size 32` gives. Only written when a calibration table is available and `--skip_call_peaks` is not set. |
 
 ## Required Arguments
 
 ### `-tf, --tf_name` or `-m, --model`
 
-The user must provide either the TF name that they want to make predictions for or the `.h5` model file they desire. If the user provides a TF name, the model in `~/opt/maxatac/data/models/<TF>/` will be used and the matching `<TF>*_cross_celltype.tsv` calibration table will be picked up for peak calling.
+The user must provide either the TF name that they want to make predictions for or the `.h5` model file they desire. If the user provides a TF name, the model of the chosen [`--model_version`](#--model_version) is used, with its calibration table for peak calling: `~/opt/maxatac/data/models-v2/<TF>/` and `<TF>*_cross_celltype.tsv` for v2 (the default), or `~/opt/maxatac/data/models-v1/<TF>/` and `<TF>*_validationPerformance_vs_thresholdCalibration.tsv` for v1.
 
 ### `-s, --signal, -i`
 
@@ -47,14 +47,26 @@ This argument specifies the path to the 2bit DNA sequence for the genome of inte
 
 ### `-cutoff_file, --cutoff_file`
 
-The threshold calibration table (`<prefix>_cross_celltype.tsv`) written by [`maxatac threshold`](./threshold.md). It maps each target metric value (precision, recall, F1) to the prediction-score threshold that achieves it. For quantitative models the thresholds are on the predicted-signal scale.
+The threshold calibration table, which maps each target metric value (precision, recall, F1) to the prediction-score threshold that achieves it. For v2 models this is the `<prefix>_cross_celltype.tsv` written by [`maxatac threshold`](./threshold.md), with thresholds on the predicted-signal scale; with `--model_version v1` it is a maxATAC v1 `<TF>_validationPerformance_vs_thresholdCalibration.tsv`. The table must be in the format of `--model_version`.
 
-* With `--tf_name`, the bundled table in `/data/models/<TF>/` is used unless an explicit `--cutoff_file` is given (an explicit path always wins).
+* With `--tf_name`, the bundled table in `models-v2/<TF>/` (v2) or `models-v1/<TF>/` (v1) of the data directory is used unless an explicit `--cutoff_file` is given (an explicit path always wins).
 * With `--model` and no `--cutoff_file`, peak calling is skipped and only the bigwig is written.
 
 ### `-cutoff_type, --cutoff_type`
 
-The metric whose calibration grid is used to pick the threshold (`Precision`, `Recall`, `F1`, or `Peak_Recall`, the fraction of unique ChIP-seq peaks recovered). `Peak_Recall` needs a table written by a `maxatac threshold` version that includes it. Default: `F1`.
+The metric whose calibration grid is used to pick the threshold (`Precision`, `Recall`, `F1`, or `Peak_Recall`, the fraction of unique ChIP-seq peaks recovered). `Peak_Recall` needs a table written by a `maxatac threshold` version that includes it. With `--model_version v1`, the choices are `Precision`, `Recall`, `F1` and `log2FC` (log2 of precision over random precision). Default: `F1`.
+
+### `--model_version`
+
+The model set to use: `v2` for the quant-maxATAC models, or `v1` for the maxATAC v1 (binary) models, for backward compatibility. It decides where `--tf_name` looks for the model and calibration table, and how `--cutoff_file` is read:
+
+| | `v2` (default) | `v1` |
+|---|---|---|
+| Models | `~/opt/maxatac/data/models-v2/<TF>/<TF>*.h5` | `~/opt/maxatac/data/models-v1/<TF>/<TF>*.h5` |
+| Calibration table | `<TF>*_cross_celltype.tsv` (`Metric`, `Bin`, `Precision`, `Recall`, `Threshold`, `F1`, `Peak_Recall`) | `<TF>*_validationPerformance_vs_thresholdCalibration.tsv` (`Standard_Thresh`, `Monotonic_Avg_Precision`, `Monotonic_Avg_Recall`, `Monotonic_Avg_log2FC`, `Avg_F1`) |
+| Output | Predicted ChIP-seq signal | 0–1 binding probability |
+
+With a v1 table, `Precision` and `log2FC` use the lowest threshold that reaches the value, `Recall` the highest threshold that still reaches it, and `F1` the max-F1 threshold (or, with a value, the one whose F1 is closest above it). Default: `v2`.
 
 ### `-cutoff_value, --cutoff_value`
 

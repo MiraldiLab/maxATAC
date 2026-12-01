@@ -75,7 +75,7 @@ In order to run the distributed TF models, the following files are required and 
 
 The `maxatac data` function downloads the [quant-maxATAC_data](https://github.com/MiraldiLab/quant-maxATAC_data) repository and reference data into your `~/opt/` directory under `~/opt/maxatac`. Only the hg38 reference genome has been extensively tested.
 
-If `~/opt/maxatac/data` already exists, for example from a maxATAC v1 install, `maxatac data` asks before overwriting it, because the maxATAC v1 (binary) models in it will be replaced. If you are still interested in using the v1 models with quant-maxATAC, let us know on the [issue tracker](https://github.com/MiraldiLab/quant-maxATAC/issues). See [Data](./docs/readme/data.md) for details.
+If `~/opt/maxatac/data` already exists, for example from a maxATAC v1 install, `maxatac data` asks before overwriting it, because the models in it will be replaced. The quant-maxATAC models are installed in `~/opt/maxatac/data/models-v2/` and used by default; the maxATAC v1 (binary) models are kept separately in `~/opt/maxatac/data/models-v1/` and used with `--model_version v1` in `predict` and `peaks`. See [Data](./docs/readme/data.md) for details.
 
 #### Using custom reference data
 
