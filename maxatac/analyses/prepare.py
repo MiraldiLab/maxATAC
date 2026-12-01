@@ -145,6 +145,7 @@ def run_prepare(args):
 
     # Set the argument names to match those that are expected by run_normalization
     # TODO find a better way to implement the normalization from inside this script
+    max_zooms = args.max_zooms
     args.signal = os.path.join(output_dir, 
                                f"{args.name}_IS_slop{args.slop}_RP20M.bw")
     
@@ -154,7 +155,7 @@ def run_prepare(args):
     args.max = False
     args.max_percentile = 99
     args.clip = False
-    args.max_zooms = 5
+    args.max_zooms = max_zooms
     
     # Minmax normalize signal tracks
     run_normalization(args)
