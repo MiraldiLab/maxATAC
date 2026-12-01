@@ -9,7 +9,7 @@ The reference data and models are installed with `maxatac data` once quant-maxAT
 
 ### 1. Download the data repository located on github: [quant-maxATAC_data](https://github.com/MiraldiLab/quant-maxATAC_data)
 
-This replaces the maxATAC v1 [maxATAC_data](https://github.com/MiraldiLab/maxATAC_data) repository, whose binary models quant-maxATAC does not use. If you have an existing `~/opt/maxatac/data`, move it out of the way first.
+This replaces the maxATAC v1 [maxATAC_data](https://github.com/MiraldiLab/maxATAC_data) repository. The quant-maxATAC models are in its `models-v2/` folder (the default); the maxATAC v1 (binary) models are in `models-v1/`, used with `--model_version v1`. If you have an existing `~/opt/maxatac/data`, move it out of the way first.
 
 ### 2. Clone it into the location quant-maxATAC looks in by default:
 

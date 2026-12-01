@@ -2,7 +2,9 @@
 
 The `threshold` function calibrates prediction-score thresholds for a model against binary gold standards and writes the **threshold calibration table** (`<prefix>_cross_celltype.tsv`) that [`maxatac predict`](./predict.md) and [`maxatac peaks`](./peaks.md) use to turn a requested precision, recall or F1 into a cutoff on the prediction track.
 
-Because quantitative models output predicted ChIP-seq signal rather than probabilities, the calibrated thresholds are on the predicted-signal scale of the model used. A table must therefore be generated from predictions of the model (or an equivalently scaled model) it will be applied to. The tables distributed with the quant-maxATAC models live in `~/opt/maxatac/data/models/<TF>/`.
+Because quantitative models output predicted ChIP-seq signal rather than probabilities, the calibrated thresholds are on the predicted-signal scale of the model used. A table must therefore be generated from predictions of the model (or an equivalently scaled model) it will be applied to. The tables distributed with the quant-maxATAC models live in `~/opt/maxatac/data/models-v2/<TF>/`.
+
+`threshold` writes tables in the quant-maxATAC (v2) format, read by `predict` and `peaks` with the default `--model_version v2`. The maxATAC v1 tables (`<TF>_validationPerformance_vs_thresholdCalibration.tsv` in `models-v1/<TF>/`) come with the v1 models and are read with `--model_version v1`; `threshold` does not write that format.
 
 ## Approach
 
@@ -53,7 +55,7 @@ maxatac threshold --prefix CTCF --meta_file CTCF_threshold_meta.tsv --chromosome
 
 ### `--prefix`
 
-Output filename prefix. For distributed models this should be the TF name, so that `maxatac predict -tf <TF>` can find `<TF>_cross_celltype.tsv`.
+Output filename prefix. For distributed models this should be the TF name, so that `maxatac predict -tf <TF>` can find `<TF>_cross_celltype.tsv` in `~/opt/maxatac/data/models-v2/<TF>/`.
 
 ### `--meta_file`
 

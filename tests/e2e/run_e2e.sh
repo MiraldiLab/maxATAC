@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end test of the user path: maxatac data -> maxatac predict -> maxatac benchmark
+# End-to-end test of the user path: maxatac data -> maxatac predict -> maxatac benchmark, plus maxatac peaks
 #
 # Predicts one TF on a slice of chr1 from the GM12878 test inputs in
 # https://github.com/XiaotingChen/quant-maxATAC_test_data (Git LFS: clone with `git lfs` installed)
@@ -75,6 +75,26 @@ maxatac predict \
     --prefix "${PREFIX}" \
     --output "${OUT}/predict"
 ${CHECK} prediction --prediction "${OUT}/predict/${PREFIX}.bw" --peaks "${OUT}/predict/${PREFIX}_peaks.bed" \
+    --roi "${OUT}/roi.bed"
+echo "::endgroup::"
+
+echo "::group::maxatac peaks"
+# Re-call peaks on the prediction with the TF's bundled calibration table (default F1 cutoff, 32 bp bins,
+# same as predict) and check them against the prediction and the peaks predict wrote
+CUTOFF_FILE="${DATA_DIR}/models-v2/${TF}/${TF}_cross_celltype.tsv"
+maxatac peaks \
+    --input_bigwig "${OUT}/predict/${PREFIX}.bw" \
+    --cutoff_file "${CUTOFF_FILE}" \
+    -chromosomes "${CHROM}" \
+    --bin_size 32 \
+    --prefix "${PREFIX}" \
+    --output "${OUT}/peaks"
+${CHECK} peaks \
+    --peaks "${OUT}/peaks/${PREFIX}_32bp.bed" \
+    --prediction "${OUT}/predict/${PREFIX}.bw" \
+    --predict_peaks "${OUT}/predict/${PREFIX}_peaks.bed" \
+    --cutoff_file "${CUTOFF_FILE}" \
+    --bin_size 32 \
     --roi "${OUT}/roi.bed"
 echo "::endgroup::"
 

@@ -7,7 +7,10 @@ import logging
 import re
 import subprocess
 from maxatac.utilities.system_tools import get_dir, check_data_packages_installed, get_version
-from maxatac.utilities.constants import V1_MODELS_WISHLIST_URL
+from maxatac.utilities.constants import MODEL_VERSIONS, MODEL_DIRS
+
+# Where maxATAC v1 and early quant-maxATAC data kept all models; replaced by models-v1/ and models-v2/
+LEGACY_MODEL_DIR = "models"
 
 # Release and pre-release versions (2.0.0, 2.0.0b1, 2.0.0rc1, 2.0.0.post1) have a data repository tag of the
 # same name; development versions (2.0.0.dev0, local versions such as 2.0.0+g1234abc) do not
@@ -103,23 +106,23 @@ def describe_existing_data(data_dir):
         if source:
             lines.append(f"  Installed from: {source}")
 
-    model_files = glob.glob(os.path.join(data_dir, "models", "*", "*.h5"))
+    # One line per model set (--model_version): v2 in models-v2/, v1 in models-v1/, plus a legacy models/ folder
+    model_dirs = [(MODEL_DIRS[model_version], model_version) for model_version in MODEL_VERSIONS]
+    model_dirs.append((LEGACY_MODEL_DIR, "no longer used"))
 
-    if model_files:
-        n_tfs = len({os.path.dirname(model_file) for model_file in model_files})
+    for model_dir, label in model_dirs:
+        model_files = glob.glob(os.path.join(data_dir, model_dir, "*", "*.h5"))
 
-        # quant-maxATAC ships a <TF>_cross_celltype.tsv calibration table next to each model; v1 (binary) models do not
-        n_v1 = len([model_file for model_file in model_files
-                    if not glob.glob(os.path.join(os.path.dirname(model_file), "*_cross_celltype.tsv"))])
-
-        lines.append(f"  Models: {len(model_files)} .h5 files for {n_tfs} TFs" +
-                     (f", {n_v1} of which look like maxATAC v1 (binary) models" if n_v1 else ""))
+        if model_files:
+            n_tfs = len({os.path.dirname(model_file) for model_file in model_files})
+            lines.append(f"  {model_dir}/ ({label}): {len(model_files)} .h5 files for {n_tfs} TFs")
 
     return "\n".join(lines)
 
 
 def confirm_overwrite(data_dir, assume_yes):
-    """Ask the user to confirm that an existing data directory, including any v1 models, will be replaced
+    """Ask the user to confirm that the download will overwrite an existing data directory.
+    Answering no leaves the directory untouched.
 
     Args:
         data_dir (str): Path to the installed data directory
@@ -139,9 +142,7 @@ def confirm_overwrite(data_dir, assume_yes):
                            "confirm this. Re-run with --yes to overwrite it.")
 
     try:
-        answer = input(f"\n{data_dir} will be overwritten, including any maxATAC v1 models it contains.\n"
-                       f"quant-maxATAC does not use the v1 models; to ask for v1 support, see {V1_MODELS_WISHLIST_URL}\n"
-                       "Continue? [y/N] ")
+        answer = input(f"\nThe download will overwrite {data_dir}. Continue? [y/N] ")
 
     except EOFError:
         # No answer could be read (e.g. stdin is a null device on Windows): treat it as "no"
@@ -157,7 +158,7 @@ def run_data(args):
     Workflow overview
 
     1) Pick the data version: --data_version, or the data repository tag matching this quant-maxATAC version
-    2) If a data directory already exists, ask the user to confirm it will be overwritten (v1 models included)
+    2) If a data directory already exists, ask the user to confirm the download will overwrite it
     3) Clone that version of the data repository into a temporary directory, so a failed clone leaves the old
        data in place
     4) Replace the old data directory with the new clone, keeping any downloaded .2bit files
@@ -253,8 +254,9 @@ def run_data(args):
         logging.info(f"Downloading {genome}.2bit into {genome_dir}")
 
         # Download under a temporary name so an interrupted download is not mistaken for a finished one
-        subprocess.run(["wget", "--no-check-certificate",
-                        f"https://hgdownload.cse.ucsc.edu/goldenpath/{genome}/bigZips/{genome}.2bit",
+        # UCSC's current host, with certificate checks. "goldenPath" is case sensitive: UCSC may redirect downloads
+        # to its S3 mirror, where a lowercase "goldenpath" does not exist
+        subprocess.run(["wget", f"https://hgdownload.soe.ucsc.edu/goldenPath/{genome}/bigZips/{genome}.2bit",
                         "-O", f"{genome}.2bit.part"],
                        cwd=genome_dir, check=True)
 

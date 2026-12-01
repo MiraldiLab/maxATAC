@@ -3,8 +3,10 @@ name: Release
 # Push a version tag to release, e.g.
 #   git tag -a v2.0.0b2 -m "q-maxATAC v2 preview 2" && git push xc v2.0.0b2
 #
+# 0. Checks the tag first: it must be a canonical PEP 440 version (v2.0.0rc1, not v2.0.0-rc.1) and
+#    MiraldiLab/quant-maxATAC_data must have the same tag
 # 1. Runs CI and the end-to-end test on the tagged commit, the latter with the data repository tag of the same
-#    name (`maxatac data --data_version <tag>`): tag MiraldiLab/quant-maxATAC_data first, or the release fails
+#    name (`maxatac data --data_version <tag>`)
 # 2. Builds the sdist and wheel and checks their version matches the tag
 # 3. Once CI and the end-to-end test pass, builds the Docker image from the tagged commit, checks the version
 #    inside it and pushes it to ghcr.io/<repository owner>/quant-maxatac:<version> (and :latest for final releases)
@@ -22,17 +24,61 @@ on:
 permissions:
   contents: read
 
+env:
+  DATA_REPO: https://github.com/MiraldiLab/quant-maxATAC_data.git
+
 jobs:
+  tag:
+    name: Check the release tag
+    # Fails in seconds instead of after CI and the end-to-end test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Tag is a canonical PEP 440 version
+        # The package version comes from the tag, and `maxatac data` looks for the data tag "v" + package version.
+        # A non-canonical tag such as v2.0.0-rc.1 builds 2.0.0rc1, so neither name would match it
+        run: |
+          python -m pip install --quiet packaging
+          python -c '
+          import os, sys
+          from packaging.version import InvalidVersion, Version
+          tag = os.environ["GITHUB_REF_NAME"]
+          try:
+              version = str(Version(tag[1:]))
+          except InvalidVersion:
+              sys.exit(f"::error::Tag {tag} is not a version. Use v<PEP 440 version>, e.g. v2.0.0, v2.0.0b1, v2.0.0rc1")
+          if tag != "v" + version:
+              sys.exit(f"::error::Tag {tag} is not a canonical PEP 440 version: it would be released as {version}, and "
+                       f"`maxatac data` would look for data tag v{version}. Delete {tag} and tag v{version} instead, "
+                       f"here and in quant-maxATAC_data")
+          print(f"{tag}: version {version}")
+          '
+
+      - name: The data repository has the same tag
+        # The end-to-end test and `maxatac data` of this release install that data tag
+        run: |
+          if [ -z "$(git ls-remote --tags "${DATA_REPO}" "refs/tags/${GITHUB_REF_NAME}")" ]; then
+            echo "::error::${DATA_REPO} has no tag ${GITHUB_REF_NAME}: tag the data repository first, then re-push this tag"
+            exit 1
+          fi
+          echo "${DATA_REPO} has ${GITHUB_REF_NAME}"
+
   ci:
+    needs: tag
     uses: ./.github/workflows/ci.yml
 
   e2e:
+    needs: tag
     uses: ./.github/workflows/e2e.yml
     with:
       data_version: ${{ github.ref_name }}
 
   build:
     name: Build packages
+    needs: tag
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

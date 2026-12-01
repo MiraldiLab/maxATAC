@@ -6,6 +6,8 @@ Subcommands:
     whitelist   write a bigWig that is 1 over the ROI, used to restrict `maxatac benchmark` to it
     prediction  the prediction bigWig and peaks look sane over the ROI
     report      collect the metrics, compare them with the baseline and write a summary
+    peaks       `maxatac peaks` output matches the bins recomputed from the prediction and its threshold, and is
+                identical to the peaks `maxatac predict` wrote
 """
 import argparse
 import glob
@@ -60,7 +62,8 @@ def check_data(args):
         if not os.path.isfile(path) or os.path.getsize(path) == 0:
             fail(f"`maxatac data` did not install {path}")
 
-    model_dir = os.path.join(args.data_dir, "models", args.tf)
+    # The e2e prediction uses the default --model_version v2, whose models are in models-v2/
+    model_dir = os.path.join(args.data_dir, "models-v2", args.tf)
     models = glob.glob(os.path.join(model_dir, f"{args.tf}*.h5"))
     tables = glob.glob(os.path.join(model_dir, f"{args.tf}*_cross_celltype.tsv"))
 
@@ -205,6 +208,82 @@ def report(args):
         sys.exit(1)
 
 
+def peak_bins(bed_path, bin_size):
+    """Indices of the bin_size bins covered by the (half-open) intervals of a peak BED file"""
+    if os.path.getsize(bed_path) == 0:
+        return set(), pd.DataFrame(columns=["chr", "start", "end", "score"])
+
+    bed = pd.read_csv(bed_path, sep="\t", header=None, usecols=[0, 1, 2, 3], names=["chr", "start", "end", "score"])
+
+    bins = set()
+    for start, end in zip(bed["start"], bed["end"]):
+        bins.update(range(start // bin_size, -(-(end - 1) // bin_size)))
+
+    return bins, bed
+
+
+def check_peaks(args):
+    from maxatac.utilities.peak_tools import get_threshold
+
+    if not os.path.isfile(args.peaks):
+        fail(f"`maxatac peaks` did not write {args.peaks}")
+
+    chrom, roi_start, roi_end = read_roi(args.roi)
+    threshold = get_threshold(args.cutoff_file, args.cutoff_type, None)
+
+    called, bed = peak_bins(args.peaks, args.bin_size)
+
+    if bed.empty:
+        fail(f"{args.peaks} is empty: no bin reached the {args.cutoff_type} threshold {threshold:.4g}")
+
+    if set(bed["chr"]) != {chrom}:
+        fail(f"{args.peaks} has peaks on {sorted(set(bed['chr']))}; only {chrom} was predicted")
+
+    # Every 1,024 bp prediction window overlapping the ROI is predicted, so predictions reach up to 1 kb past it
+    margin = 1024 + args.bin_size + 1
+
+    if bed["start"].min() < roi_start - margin or bed["end"].max() > roi_end + margin:
+        fail(f"{args.peaks} has peaks outside the predicted region {chrom}:{roi_start}-{roi_end}")
+
+    if (bed["score"] < threshold).any():
+        fail(f"{args.peaks} has peaks scoring below the threshold {threshold:.4g}")
+
+    # Independent recomputation: exact max of every bin over the whole chromosome, kept when >= threshold
+    prediction = pyBigWig.open(args.prediction)
+    chrom_length = prediction.chroms(chrom)
+    n_bins = chrom_length // args.bin_size
+    bin_max = np.nan_to_num(np.array(prediction.stats(chrom, 0, n_bins * args.bin_size, type="max", nBins=n_bins,
+                                                      exact=True), dtype=float))
+    prediction.close()
+
+    expected = set(np.flatnonzero(bin_max >= threshold).tolist())
+
+    if called != expected:
+        fail(f"{args.peaks}: {len(called ^ expected)} bins differ from the bins >= {threshold:.4g} in "
+             f"{args.prediction} ({len(called)} called, {len(expected)} expected)")
+
+    # Peaks must be whole bins: [k * bin_size, (k + n) * bin_size)
+    if (bed["start"] % args.bin_size).any() or (bed["end"] % args.bin_size).any():
+        fail(f"{args.peaks} has peak boundaries that are not on the {args.bin_size} bp bin grid")
+
+    # `maxatac predict` calls peaks with the same code on the same bigwig: the files must be identical
+    with open(args.peaks) as peaks_file, open(args.predict_peaks) as predict_file:
+        peaks_lines, predict_lines = peaks_file.read().splitlines(), predict_file.read().splitlines()
+
+    if peaks_lines != predict_lines:
+        differing = len(set(peaks_lines) ^ set(predict_lines))
+        fail(f"`maxatac peaks` ({len(peaks_lines)} peaks) and `maxatac predict` ({len(predict_lines)} peaks) wrote "
+             f"different peaks: {differing} lines differ between {args.peaks} and {args.predict_peaks}")
+
+    summary = (f"maxatac peaks: OK, {len(bed)} peaks covering {len(called)} {args.bin_size} bp bins at the "
+               f"{args.cutoff_type} threshold {threshold:.4g}, identical to the peaks of `maxatac predict`")
+    print(summary)
+
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as step_summary:
+            step_summary.write(f"\n{summary}\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -236,6 +315,16 @@ def main():
     metrics.add_argument("--baseline", required=True)
     metrics.add_argument("--metrics_out", required=True)
     metrics.set_defaults(func=report)
+
+    peaks = subparsers.add_parser("peaks")
+    peaks.add_argument("--peaks", required=True)
+    peaks.add_argument("--prediction", required=True)
+    peaks.add_argument("--predict_peaks", required=True)
+    peaks.add_argument("--cutoff_file", required=True)
+    peaks.add_argument("--cutoff_type", default="F1")
+    peaks.add_argument("--bin_size", type=int, default=32)
+    peaks.add_argument("--roi", required=True)
+    peaks.set_defaults(func=check_peaks)
 
     args = parser.parse_args()
     args.func(args)
