@@ -39,8 +39,9 @@ from maxatac.utilities.constants import (DEFAULT_TRAIN_VALIDATE_CHRS,
                                          DEFAULT_BENCHMARKING_AGGREGATION_FUNCTION,
                                          DEFAULT_BENCHMARKING_BIN_SIZE,
                                          ALL_CHRS,
-                                         AUTOSOMAL_CHRS
-                                         )
+                                         AUTOSOMAL_CHRS,
+                                         MAXZOOMS
+                                        )
 
 
 def normalize_args(args, skip_list=[], cwd_abs_path=None):
@@ -178,19 +179,19 @@ def get_parser():
                                 )
 
     average_parser.add_argument("--genome",
-                                dest="genome",
-                                type=str,
-                                default="hg38",
-                                required=False,
-                                help="The reference genome build to which the input file was aligned."
-                                )
+                                dest = "genome",
+                                type = str,
+                                default = "hg38",
+                                required = False,
+                                help = "The reference genome build to which the input file was aligned."
+                               )
   
     average_parser.add_argument("--max_zooms",
-                                dest="max_zooms",
-                                type=int,
-                                default=5,
-                                required=False,
-                                help="The number of zoom levels that should be computed for the averaged bigWig file."
+                                dest = "max_zooms",
+                                type = int,
+                                default = MAXZOOMS,
+                                required = False,
+                                help = "The number of zoom levels that should be computed for the averaged bigWig file."
                                )
     
     average_parser.add_argument("-o", "--output", "--output_dir",
@@ -241,19 +242,19 @@ def get_parser():
                                 )
     
     predict_parser.add_argument("--genome",
-                                dest="genome",
-                                type=str,
-                                default="hg38",
-                                required=False,
-                                help="The reference genome build to which the input file was aligned."
+                                dest = "genome",
+                                type = str,
+                                default = "hg38",
+                                required = False,
+                                help = "The reference genome build to which the input file was aligned."
                                )
   
     predict_parser.add_argument("--max_zooms",
-                                dest="max_zooms",
-                                type=int,
-                                default=5,
-                                required=False,
-                                help="The number of zoom levels that should be computed for the output bigWig file."
+                                dest = "max_zooms",
+                                type = int,
+                                default = MAXZOOMS,
+                                required = False,
+                                help = "The number of zoom levels that should be computed for the output bigWig file."
                                )
 
     predict_parser.add_argument("-i", "-s", "--signal",
@@ -383,12 +384,12 @@ def get_parser():
 
     # Add arguments to the parser
     train_parser.add_argument("--genome",
-                              dest="genome",
-                              type=str,
-                              default="hg38",
-                              required=False,
-                              help="The reference genome build to which the input file was aligned."
-                              )
+                              dest = "genome",
+                              type = str,
+                              default = "hg38",
+                              required = False,
+                              help = "The reference genome build to which the input file was aligned."
+                             )
 
     train_parser.add_argument("--sequence",
                               dest="sequence",
@@ -644,12 +645,20 @@ def get_parser():
                                   )
 
     normalize_parser.add_argument("--genome",
-                                  dest="genome",
-                                  type=str,
-                                  default="hg38",
-                                  required=False,
-                                  help="The reference genome build to use."
-                                )
+                                  dest = "genome",
+                                  type = str,
+                                  default = "hg38",
+                                  required = False,
+                                  help = "The reference genome build to use."
+                                 )
+
+    normalize_parser.add_argument("--max_zooms",
+                                  dest = "max_zooms",
+                                  type = int,
+                                  default = MAXZOOMS,
+                                  required = False,
+                                  help = "The number of zoom levels that should be computed for the output bigWig file."
+                                 )
 
     normalize_parser.add_argument("-o", "--output", "--output_dir",
                                   dest="output_dir",
@@ -771,11 +780,11 @@ def get_parser():
                                   )
 
     benchmark_parser.add_argument("--genome",
-                                  dest="genome",
-                                  type=str,
-                                  default="hg38",
-                                  required=False,
-                                  help="The reference genome build to which the input file was aligned."
+                                  dest = "genome",
+                                  type = str,
+                                  default = "hg38",
+                                  required = False,
+                                  help = "The reference genome build to which the input file was aligned."
                                  )
     
     benchmark_parser.add_argument("--round_predictions",
@@ -1072,13 +1081,21 @@ def get_parser():
                                 )
 
     prepare_parser.add_argument("--genome",
-                                dest="genome",
-                                type=str,
-                                default="hg38",
-                                required=False,
-                                help="The reference genome build to which the input file was aligned."
-                                )
+                                dest = "genome",
+                                type = str,
+                                default = "hg38",
+                                required = False,
+                                help = "The reference genome build to which the input file was aligned."
+                               )
 
+    prepare_parser.add_argument("--max_zooms",
+                                dest = "max_zooms",
+                                type = int,
+                                default = MAXZOOMS,
+                                required = False,
+                                help = "The number of zoom levels that should be computed for the output bigWig file."
+                               )
+  
     prepare_parser.add_argument("-t", "-threads", "--threads",
                                 dest="threads",
                                 type=int,
@@ -1157,11 +1174,11 @@ def get_parser():
                                   )
     
     threshold_parser.add_argument("--genome",
-                                  dest="genome",
-                                  type=str,
-                                  default="hg38",
-                                  required=False,
-                                  help="The reference genome build to which the input BAM file was aligned."
+                                  dest = "genome",
+                                  type = str,
+                                  default = "hg38",
+                                  required = False,
+                                  help = "The reference genome build to which the input BAM file was aligned."
                                  )
 
     threshold_parser.add_argument("--blacklist_bw",
@@ -1236,6 +1253,7 @@ def get_parser():
     rezoom_parser.add_argument("--max_zooms", 
                                dest = "max_zooms",
                                type = int,
+                               default = MAXZOOMS,
                                required = True,
                                help = "The number of zoom levels that should be computed for the input bigWig file. See: https://github.com/deeptools/pyBigWig/blob/master/README.md for additional details."
                               )

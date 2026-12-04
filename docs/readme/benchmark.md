@@ -40,7 +40,7 @@ The path to the blacklist bigWig signal track of regions that should be excluded
 
 ### `--chromosomes`
 
-The chromosomes to benchmark the predictions for. Default: `chr1` is a held-out test chromosome.
+The chromosomes on which predictions should be benchmarked. Default: `chr1`, a held-out test chromosome.
 
 ### `--genome`
 
@@ -52,8 +52,12 @@ This argument is used to set the logging level. Currently, the only working logg
 
 ### `--output_directory`
 
-The output directory to write the results to. Default: `./prediction_results`
+The path to the output directory to write the results to. Default: `./benchmark_results`
+
+### `--plot`
+
+This argument specifies whether calibration curves should be plotted. 
 
 ### `--round_predictions`
 
-This flag will set the precision of the predictions signal track. Provide an integer that represents the number of floats before rounding. Currently, the predictions go from `0 - .0000000001`. Default: `9` is the limit of precision from TensorFlow.
+This argument will set the precision of the prediction signal track. Provide an integer that represents the number of floats before rounding. Currently, the predictions go from `0 - .0000000001`. Default: `9` is the limit of precision from TensorFlow.

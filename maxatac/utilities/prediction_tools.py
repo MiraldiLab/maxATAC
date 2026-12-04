@@ -4,7 +4,7 @@ import pandas as pd
 import pybedtools
 import tensorflow as tf
 
-from maxatac.utilities.constants import INPUT_CHANNELS, INPUT_LENGTH, ALL_CHRS
+from maxatac.utilities.constants import INPUT_CHANNELS, INPUT_LENGTH, ALL_CHRS, MAXZOOMS
 from maxatac.utilities.system_tools import Mute
 
 with Mute():
@@ -64,7 +64,7 @@ def write_predictions_to_bigwig(df: pd.DataFrame,
         header = [(x, chrom_sizes_dictionary[x]) for x in chromosomes]
 
         # Add header to bigwig
-        data_stream.addHeader(header, maxZooms = max_zooms)
+        data_stream.addHeader(header, maxZooms = MAXZOOMS)
 
         for chromosome in chromosomes:
             # Create a tmp df from the predictions dataframe for each chrom

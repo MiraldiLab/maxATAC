@@ -1,16 +1,16 @@
 # Average
 
-The `average` function will average multiple bigwig files into a single bigwig file.
+The `average` function will average multiple bigWig files into a single bigWig file.
 
 ## Example
 
-Example command using only required flags:
+An example command using only required flags:
 
 ```bash
 maxatac average -i *.bw -n IMR-90
 ```
 
-Example command using all flags:
+An example command using required and optional flags:
 
 ```bash
 maxatac average -i *.bw -n IMR-90 -o ./test -c chr1 -cs hg38.chrom.sizes
@@ -20,7 +20,7 @@ maxatac average -i *.bw -n IMR-90 -o ./test -c chr1 -cs hg38.chrom.sizes
 
 ### `-i`
 
-The input bigwig files. You could use a `*.bw` wildcard to make a list of bigwig files as input or provide the path to each file.
+The input bigWig files. You could use a `*.bw` wildcard to make a list of bigWig files as input or provide the path to each file as a space-delimited list.
 
 ### `-n`, `--name`, `--prefix`
 
@@ -42,12 +42,17 @@ Note: this argument MUST be specified in conjunction with `--genome` and `--chro
 
 The chromosome sizes file for the reference genome used during alignment. The current default is set for hg38. Note: this argument MUST be specified in conjunction with `--genome` and `--chromosomes` if the input file was aligned to a genome build other than hg38.
 
-### `--max_zooms`
-The number of zoom levels that should be computed for the averaged bigWig file. Zoom levels are pre-computed summary statistics that enable fast zooming into/out of a genomic region in a bigWig file when a visualization tool (e.g., IGV, UCSC Genome Browser). Lower values of this parameter result in slower loading of bigWig files in visualization tools, while higher values of this parameter result in a large memory overhead. The range of potential parameter values is (0-10). Default: 5. Note: if this argument is set to 0, the resulting bigWig files are NOT compatible with other bigWig tools (e.g., deepTools) and cannot be visualized using tools like IGV and the UCSC Genome Browser. Please see: https://github.com/deeptools/pyBigWig/blob/master/README.md for additional details.
+### `--genome`
+
+The genome build that was used for alignment of the input file. Default: hg38. 
+Note: this argument MUST be specified in conjunction with `--chromosomes` and `--chrom_sizes` if the input file was aligned to a genome build other than hg38.
 
 ### `--loglevel`
 
 Set the logging level. Currently, the only working logging level is `ERROR`.
+
+### `--max_zooms`
+The number of zoom levels that should be computed for the averaged bigWig file. Zoom levels are pre-computed summary statistics that enable fast zooming into/out of a genomic region in a bigWig file when a visualization tool (e.g., IGV, UCSC Genome Browser). Lower values of this parameter result in slower loading of bigWig files in visualization tools, while higher values of this parameter result in a large memory overhead. The range of potential parameter values is (0-10). Default: 1. Note: if this argument is set to 0, the resulting bigWig files are NOT compatible with other bigWig tools (e.g., deepTools) and cannot be visualized using tools like IGV and the UCSC Genome Browser. Please see: https://github.com/deeptools/pyBigWig/blob/master/README.md for additional details.
 
 ### `-o`, `--output`, `--output_dir`
 

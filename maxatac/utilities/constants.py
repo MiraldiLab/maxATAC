@@ -100,6 +100,7 @@ POOL_SIZE = 2
 ADAM_BETA_1 = 0.9
 ADAM_BETA_2 = 0.999
 TRAIN_SCALE_SIGNAL = (0.9, 1.15)  # min max scaling ranges
+MAXZOOMS = 1
 
 # Prediction Constants
 DEFAULT_MIN_PREDICTION = 0.001  # min prediction value to be reported in the output
