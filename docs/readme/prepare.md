@@ -70,13 +70,16 @@ The chromosomes to use for the final output. Default: Human autosomal chromosome
 
 The chromosome sizes file. Default: hg38 chrom sizes. Note: this argument MUST be specified in conjunction with `--genome` and `--chromosomes` if the input file was aligned to a genome build other than hg38.
 
-### --genome
+### `--genome`
 
 The genome build that was used for alignment of the input file. Default: hg38. 
 
 ### `--loglevel`
 
 The log level to use for printing messages.
+
+### `--max_zooms`
+The number of zoom levels that should be computed for the averaged bigWig file. Zoom levels are pre-computed summary statistics that enable fast zooming into/out of a genomic region in a bigWig file when a visualization tool (e.g., IGV, UCSC Genome Browser). Lower values of this parameter result in slower loading of bigWig files in visualization tools, while higher values of this parameter result in a large memory overhead. The range of potential parameter values is (0-10). Default: 1. Note: if this argument is set to 0, the resulting bigWig files are NOT compatible with other bigWig tools (e.g., deepTools) and cannot be visualized using tools like IGV and the UCSC Genome Browser. Please see: https://github.com/deeptools/pyBigWig/blob/master/README.md for additional details.
 
 ### `-rpm`, `--rpm_factor`
 
