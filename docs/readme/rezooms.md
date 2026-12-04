@@ -12,7 +12,7 @@ maxatac rezoom -i U2OS.bw --prefix U20S_maxZooms_0 -max_zooms 0
 Example command using required and optional flags:
 
 ```bash
-maxatac average -i U2OS.bw --prefix U20S_maxZooms_0 --max_zooms 0  -o ./test_rezoom --genome hg38 -c chr1 --chrom_sizes hg38.chrom.sizes
+maxatac rezoom -i U2OS.bw --prefix U20S_maxZooms_0 --max_zooms 0  -o ./test_rezoom --genome hg38 -c chr1 --chrom_sizes hg38.chrom.sizes
 ```
 
 ## Required Arguments
