@@ -318,7 +318,7 @@ def get_parser():
                                 dest="name",
                                 required=True,
                                 type=str,
-                                help="Sting to use for filename. This should not include extensions. \
+                                help="String to use for filename. This should not include extensions. \
                                       Example: GM12878_CTCF"
                                 )
 
