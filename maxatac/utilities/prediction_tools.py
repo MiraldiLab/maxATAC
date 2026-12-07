@@ -40,7 +40,7 @@ def write_predictions_to_bigwig(df: pd.DataFrame,
         output_filename (str): The output bigwig filename
         chrom_sizes_dictionary (dict): A dictionary of chromosome sizes used to form the bigwig file
         chromosomes (list): A list of chromosomes that you are predicting in
-        max_zooms (int, optional): The desired number of zoom levels to be retained in the output bigWig file. Defaults to DEFAULT_MAX_ZOOMS (10).
+        max_zooms (int, optional): The desired number of zoom levels to be retained in the output bigWig file. Defaults to DEFAULT_MAX_ZOOMS (1).
         agg_mean (bool, optional): Use aggregation method of mean. Defaults to True.
 
     Returns:

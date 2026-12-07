@@ -219,6 +219,7 @@ ___
 | [`threshold`](./docs/readme/threshold.md#Threshold)   | Calibrate prediction-score thresholds and write the `*_cross_celltype.tsv` table                  |
 | [`predict`](./docs/readme/predict.md#Predict)         | Predict TF ChIP-seq signal and, optionally, thresholded binding sites                            |
 | [`peaks`](./docs/readme/peaks.md#Peaks)               | Call "peaks" on prediction tracks using a calibrated threshold                                   |
+| [`rezoom`](./docs/readme/rezoom.md#Rezoom)            | Change the number of zoom levels of a bigWig file                                                |
 | [`benchmark`](./docs/readme/benchmark.md#Benchmark)   | Benchmark predictions against ChIP-seq: AUPRC (binary gold standard) or MAE/R²/Pearson/Spearman (quantitative gold standard) |
 | [`variants`](./docs/readme/variants.md#Variants)      | Predict sequence specific TF binding                                                             |
 

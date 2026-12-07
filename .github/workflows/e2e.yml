@@ -1,7 +1,7 @@
 name: End-to-end
 
 # The user path on real data: `maxatac data` -> `maxatac predict` -> `maxatac benchmark`
-#   inputs: https://github.com/XiaotingChen/quant-maxATAC_test_data (Git LFS)
+#   inputs: https://github.com/MiraldiLab/quant-maxATAC_test_data (Git LFS)
 #   models: https://github.com/MiraldiLab/quant-maxATAC_data (installed by `maxatac data`)
 # The steps themselves are in tests/e2e/run_e2e.sh so they can be run outside GitHub too.
 
@@ -35,7 +35,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  TEST_DATA_REPO: XiaotingChen/quant-maxATAC_test_data
+  TEST_DATA_REPO: MiraldiLab/quant-maxATAC_test_data
   DATA_VERSION: ${{ inputs.data_version }}
   TF_CPP_MIN_LOG_LEVEL: "2"
   CUDA_VISIBLE_DEVICES: ""

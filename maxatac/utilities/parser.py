@@ -1356,6 +1356,15 @@ def get_parser():
                                 help="The reference genome build to which the input file was aligned."
                                 )
 
+    prepare_parser.add_argument("--max_zooms",
+                                dest="max_zooms",
+                                type=int,
+                                default=DEFAULT_MAX_ZOOMS,
+                                required=False,
+                                help="The number of zoom levels that should be computed for the normalized output "
+                                     "bigWig file. Default: " + str(DEFAULT_MAX_ZOOMS)
+                                )
+
     prepare_parser.add_argument("-t", "-threads", "--threads",
                                 dest="threads",
                                 type=int,

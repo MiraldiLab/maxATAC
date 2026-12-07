@@ -154,7 +154,8 @@ def run_prepare(args):
     args.max = False
     args.max_percentile = 99
     args.clip = False
-    args.max_zooms = DEFAULT_MAX_ZOOMS
+    # --max_zooms of prepare applies to the normalized output bigWig
+    args.max_zooms = getattr(args, "max_zooms", DEFAULT_MAX_ZOOMS)
     
     # Minmax normalize signal tracks
     run_normalization(args)

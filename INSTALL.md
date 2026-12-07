@@ -1,7 +1,9 @@
 # quant-maxATAC: deep neural network models for quantitative transcription factor binding prediction from ATAC-seq
 
 <!-- TODO: `pip install maxatac` installs the binary maxATAC v1 release from PyPI. Replace the git install commands
-below with the PyPI package name/version once quant-maxATAC is published. The docker image below is also v1. -->
+below with the PyPI package name/version once quant-maxATAC is published. -->
+
+<!-- TODO: update the Docker image version below with each release. -->
 
 ## Install Instructions
 
@@ -50,11 +52,36 @@ wget https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit -O ~/opt/
 
 4. Test installation with `maxatac -h`
 
-#### Running maxATAC with a docker
+#### Running quant-maxATAC with Docker
 
-A docker image of maxATAC can be found on our lab [dockerpage](https://hub.docker.com/repository/docker/miraldi/maxatac)
+Every quant-maxATAC release publishes a CPU Docker image, built from the release after its tests pass: `ghcr.io/miraldilab/quant-maxatac:<version>`, for example `2.0.0rc1`. The [release notes](https://github.com/MiraldiLab/maxATAC/releases) list the image of each release. `:latest` points to the newest final release; pre-releases (`b`, `rc`) are only available by version.
 
-1. install and run docker
-2. Run `docker pull miraldi/maxatac:v0.0.3` to pull the docker image onto your device
-3. Run maxATAC through docker `docker run --rm -ti miraldi/maxatac:v0.0.3 /bin/bash`
+The image contains quant-maxATAC and the tools it calls (bedtools, samtools, pigz, bedGraphToBigWig, git, wget), but no reference data or models: keep those on your machine in `~/opt/maxatac` and mount that folder into the container.
+
+1. Install and start [Docker](https://docs.docker.com/get-docker/)
+2. Pull the image:
+
+   ```bash
+   docker pull ghcr.io/miraldilab/quant-maxatac:2.0.0rc1
+   ```
+
+3. Download the reference data and models once into `~/opt/maxatac` (later runs reuse them):
+
+   ```bash
+   docker run --rm --user "$(id -u):$(id -g)" -v ~/opt/maxatac:/home/maxatac/opt/maxatac ghcr.io/miraldilab/quant-maxatac:2.0.0rc1 maxatac data
+   ```
+
+4. Run quant-maxATAC with the data folder and your working directory mounted, for example:
+
+   ```bash
+   docker run --rm --user "$(id -u):$(id -g)" -v ~/opt/maxatac:/home/maxatac/opt/maxatac -v "$PWD":/work ghcr.io/miraldilab/quant-maxatac:2.0.0rc1 maxatac predict --tf_name CTCF --signal sample.bw --prefix sample_CTCF
+   ```
+
+   Inside the container, `/work` is your current directory, so input and output paths are relative to it. For an interactive shell instead, use `docker run --rm -ti` with the same mounts and `/bin/bash` in place of the `maxatac` command.
+
+On HPC clusters, use [Apptainer/Singularity](https://apptainer.org/), which mounts your home directory, and so `~/opt/maxatac`, by default:
+
+```bash
+apptainer exec docker://ghcr.io/miraldilab/quant-maxatac:2.0.0rc1 maxatac predict --tf_name CTCF --signal sample.bw --prefix sample_CTCF
+```
 

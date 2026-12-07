@@ -84,6 +84,10 @@ The chromosome sizes file. Default: hg38 chrom sizes.
 
 The chromosomes to use for the final output. Default: Autosomal chromosomes chr1-22.
 
+### `--max_zooms`
+
+The number of zoom levels to compute for the normalized bigWig file (`*_minmax01.bw`). Zoom levels are pre-computed summary statistics that let genome browsers (IGV, UCSC Genome Browser) zoom in and out of a region quickly; fewer levels mean slower loading in browsers, more levels mean larger files and more memory during writing. Valid range: `0`-`10`. Default: `1`. Note: a value of `0` produces a bigWig that is not compatible with other bigWig tools (e.g. deepTools) and cannot be visualized in IGV or the UCSC Genome Browser. Use [`maxatac rezoom`](./rezoom.md) to change the zoom levels of an existing bigWig. See the [pyBigWig README](https://github.com/deeptools/pyBigWig/blob/master/README.md) for details.
+
 ### `-t`, `-threads`
 
 The number of threads to use. Default: Get available CPU count.
