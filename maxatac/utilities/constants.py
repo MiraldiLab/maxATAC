@@ -151,7 +151,7 @@ TRAIN_MONITOR = "val_loss"
 
 # Loss functions (see maxatac/utilities/losses.py); resolved from --quant in parse_arguments unless --loss is given
 BINARY_LOSS = "cross_entropy"
-QUANT_LOSS = "poissonnll"
+QUANT_LOSS = "mse"
 QUANT_LOSSES = ["mse", "pearsonr_mse", "pearsonr_poisson", "poisson", "multinomialnll", "multinomialnll_mse",
                 "multinomialnll_mse_reg", "basenjipearsonr", "r2", "multinomialnll_mse_bpnet", "poissonnll",
                 "kl_divergence", "cauchy_lf"]
