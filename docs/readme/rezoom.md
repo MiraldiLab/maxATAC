@@ -40,7 +40,7 @@ The chromosomes to write to the output file. Default: the human autosomal chromo
 
 ### `-cs`, `--chrom_sizes`
 
-The path to a chromosome sizes file matching the specified genome build. Default: the chromosome sizes file associated with `--genome` installed by [`maxatac data`](./data.md).
+The path to a chromosome sizes file matching the specified genome build. Default: the chromosome sizes file associated with `--genome`, if installed by [`maxatac data`](./data.md).
 
 ### `--genome`
 
