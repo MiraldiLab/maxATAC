@@ -8,13 +8,6 @@
 
 maxATAC-v2 is a Python package for **quantitative** Transcription Factor (TF) binding prediction from (sc)ATAC-seq signal and DNA sequence in *human* cell types. While the original [maxATAC models](https://doi.org/10.1371/journal.pcbi.1010863) predicted the *probability* that a TF is bound, maxATAC-v2 models are trained to regress the **TF ChIP-seq signal** itself, so predictions reflect binding *strength*, rather than a binary bound/unbound call. Predictions are made at 32bp resolution and work with both population-level (bulk) ATAC-seq and pseudobulk ATAC-seq profiles derived from single-cell (sc)ATAC-seq.
 
-maxATAC-v2 requires four inputs:
-
-* DNA sequence, in [`.2bit`](https://genome.ucsc.edu/goldenPath/help/twoBit.html) file format.
-* ATAC-seq signal, processed as described [below](#preparing-the-atac-seq-signal).
-* A trained maxATAC-v2 TF model, in [`.h5`](https://www.tensorflow.org/tutorials/keras/save_and_load) file format.
-* Genome files corresponding to the genome build of the sequence and signal information (e.g., hg38, see below note).
-
 Major Changes from maxATAC v1:
 
 * **Model Output:** A `softplus` output layer and a regression loss (`poissonnll` by default) replace the sigmoid/cross-entropy head. Training targets are the mean ChIP-seq signal per 32bp bin (times a user-set `--target_scale_factor`); see [`train`](./docs/readme/train.md).
@@ -101,38 +94,39 @@ ___
 
 ### Inputs
 
+maxATAC-v2 prediction requires four inputs:
+
 * DNA sequence, in [`.2bit`](https://genome.ucsc.edu/goldenPath/help/twoBit.html) file format.
 * ATAC-seq signal, processed as described [below](#preparing-the-atac-seq-signal).
-* Trained maxATAC-v2 TF models, in [`.h5`](https://www.tensorflow.org/tutorials/keras/save_and_load) file format.
-
+* A trained maxATAC-v2 TF model, in [`.h5`](https://www.tensorflow.org/tutorials/keras/save_and_load) file format.
+* Genome files corresponding to the genome build of the sequence and signal information (e.g., hg38, see below note).
+  
 ### Outputs
 
-* Predicted TF ChIP-seq signal tracks at 32 bp resolution in [`.bw`](https://genome.ucsc.edu/FAQ/FAQformat.html#format6.1) file format. Values are on the (scaled) ChIP-seq signal units the model was trained on, not probabilities.
-* [`.bed`](https://genome.ucsc.edu/FAQ/FAQformat.html#format1) file of TF binding sites, obtained by thresholding the prediction track with the model's calibration table at a user-supplied confidence cut off (a target precision, recall, or F1 value; default: the threshold with the maximum F1).
+* Predicted TF ChIP-seq signal tracks at 32bp resolution in [`.bw`](https://genome.ucsc.edu/FAQ/FAQformat.html#format6.1) file format. Values are on the (scaled) ChIP-seq signal units the model was trained on and are NOT probabilities.
+* [`.bed`](https://genome.ucsc.edu/FAQ/FAQformat.html#format1) file of TF binding sites, obtained by thresholding the prediction track with the model's calibration table at a user-supplied confidence cut off (a target precision, recall, or F1 value; default: the threshold with the maximum F1 score).
 
-## ATAC-seq Data Requirements
+## ATAC-seq data requirements
 
-As described in the [maxATAC publication](https://doi.org/10.1371/journal.pcbi.1010863), **maxATAC processing of ATAC-seq signal is critical to prediction**. Key processing steps, summarized in a single command [`maxatac prepare`](./docs/readme/prepare.md#Prepare), include identification of Tn5 cut sites from ATAC-seq fragments, ATAC-seq signal smoothing, filtering with an extended "maxATAC" blacklist, and robust, min-max-like normalization. The ATAC-seq input is prepared identically for quantitative and binary models.
+As described in the [maxATAC-v1 publication](https://doi.org/10.1371/journal.pcbi.1010863), **maxATAC processing of ATAC-seq signal is critical to prediction**. Users can use any processing pipeline to generate a BAM file of aligned reads; the [`maxatac prepare`](./docs/readme/prepare.md#Prepare) function performs additional processing steps from this input BAM file. Key processing steps include identification of Tn5 cut sites from ATAC-seq fragments, ATAC-seq signal smoothing, filtering with an extended "maxATAC" blacklist, and robust, min-max-like normalization. The ATAC-seq input is prepared identically for quantitative and binary models.
 
-The models were trained on paired-end ATAC-seq data in human. For this reason, we recommend paired-end sequencing with sufficient sequencing depth (e.g., ~20M reads for bulk ATAC-seq). Until these models are benchmarked in other species, we recommend limiting their use to human ATAC-seq datasets.
+The models were trained on paired-end human ATAC-seq data. For this reason, we recommend paired-end sequencing with sufficient sequencing depth (e.g., ~20M reads for bulk ATAC-seq). Until these models are benchmarked in other species, we recommend limiting their use to human ATAC-seq datasets.
 
 ### Preparing the ATAC-seq signal
 
-The `maxatac predict` function requires a normalized ATAC-seq signal in a bigwig format. Use `maxatac prepare` to generate a normalized signal track from a `.bam` file of aligned reads. See [the prepare documentation](./docs/readme/prepare.md) for more details about the expected outputs and file name descriptions.
-
 #### Bulk ATAC-seq
 
-The function `maxatac prepare` was designed to take an input BAM file that has aligned to the hg38 reference genome. The inputs to `maxatac prepare` are the input bam file, the output directory, and the filename prefix.
+The function `maxatac prepare` converts a BAM file into a normalized bigWig file for use with downstream functions (e.g., `maxatac predict`, which requires a normalized ATAC-seq bigWig signal file). See [the prepare documentation](./docs/readme/prepare.md) for more details about the expected outputs and filename descriptions. An example command is shown below:
 
 ```bash
 maxatac prepare -i SRX2717911.bam -o ./output -prefix SRX2717911
 ```
 
-This function took 38 minutes for a sample with 52,657,164 reads in the BAM file. This was tested on a 2019 Macbook Pro with a 2.6 GHz 6-Core Intel Core i7 and 16 GB of memory.
+This function took 38 minutes for a sample with 52,657,164 reads in the BAM file. It was tested on a 2019 Macbook Pro with a 2.6 GHz 6-Core Intel Core i7 and 16 GB of memory.
 
-#### Pseudo-bulk scATAC-seq
+#### Pseudobulk scATAC-seq
 
-First, convert the `.tsv.gz` output fragments file from CellRanger into pseudo-bulk specific fragment files. Then, use `maxatac prepare` with each of the fragment files in order to generate a normalized bigwig file for input into `maxatac predict`.
+First, convert the `.tsv.gz` output fragments file from Cell Ranger into pseudobulk-specific fragments files (if applicable). Then, use `maxatac prepare` with each of the fragment files to generate a normalized bigWig file that serves as input for `maxatac predict`. An example command is shown below:
 
 ```bash
 maxatac prepare -i HighLoading_GM12878.tsv -o ./output -prefix HighLoading_GM12878
@@ -142,31 +136,32 @@ The prediction parameters and steps are the same for scATAC-seq data after norma
 
 ## Predicting TF binding from ATAC-seq
 
-Following maxATAC-specific processing of ATAC-seq signal inputs, use the [`maxatac predict`](./docs/readme/predict.md#Predict) function to predict TF ChIP-seq signal with a maxATAC-v2 model.
+Following maxATAC-specific processing of ATAC-seq signal inputs, use the [`maxatac predict`](./docs/readme/predict.md#Predict) function to predict TF ChIP-seq signal with a maxATAC model.
 
-Predictions can be made genome-wide, for a single chromosome, or, alternatively, the user can provide a `.bed` file of genomic intervals for predictions to be made.
+Predictions can be made genome-wide, for a single chromosome, or in specific genomic intervals.
 
-### Whole genome prediction
+### Whole-genome prediction
 
-Example command for prediction across the whole genome. If data has been installed with `maxatac data`, `-tf` selects the distributed model for the TF and its threshold calibration table, so a thresholded BED file of binding sites is written alongside the signal track:
+Below is an example command for prediction across the whole genome. If data has been installed with `maxatac data`, `-tf` selects the distributed model for the TF and its threshold calibration table, so a thresholded BED file of binding sites is written alongside the signal track:
 
 ```bash
 maxatac predict -tf CTCF --signal GM12878_IS_slop20_RP20M_minmax01.bw -n GM12878_CTCF -o outputdir/
 ```
 
-To request a specific confidence level for the BED output, e.g. an estimated precision of 0.7:
+To request a specific confidence level for the BED output, e.g. an estimated precision of 0.7, specify the `--cutoff_value` argument, as shown below:
 
 ```bash
 maxatac predict -tf CTCF --signal GM12878_IS_slop20_RP20M_minmax01.bw -n GM12878_CTCF --cutoff_type Precision --cutoff_value 0.7
 ```
 
-To predict with the maxATAC v1 (binary) model and its v1 calibration table instead, add `--model_version v1` (see [`predict`](./docs/readme/predict.md#--model_version)):
+To predict with the maxATAC-v1 (binary) model and its v1 calibration table instead, specify `--model_version v1`, as shown below (see [`predict`](./docs/readme/predict.md#--model_version)):
 
 ```bash
 maxatac predict -tf CTCF --model_version v1 --signal GM12878_IS_slop20_RP20M_minmax01.bw -n GM12878_CTCF_v1
 ```
 
-With your own model file, pass its calibration table with `--cutoff_file`; without one, only the signal track is written (`--skip_call_peaks` also disables peak calling):
+With your own model file, pass its calibration table with `--cutoff_file`, as shown below:
+> Note: without one, only the signal track is written (`--skip_call_peaks` also disables peak calling).
 
 ```bash
 maxatac predict -m CTCF_quant.h5 --cutoff_file CTCF_cross_celltype.tsv --signal GM12878_IS_slop20_RP20M_minmax01.bw -n GM12878_CTCF
