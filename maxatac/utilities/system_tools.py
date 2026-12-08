@@ -1,10 +1,10 @@
 import logging
-import pkg_resources
+from importlib import metadata
 import os
 import sys
 import subprocess
 from os import path, getcwd, makedirs, error, walk, environ
-from maxatac.utilities.constants import CPP_LOG_LEVEL
+from maxatac.utilities.constants import CPP_LOG_LEVEL, maxatac_data_path
 from re import match
 from multiprocessing import cpu_count
 
@@ -58,8 +58,12 @@ def get_rootname(l):
 
 
 def get_version():
-    pkg = pkg_resources.require("maxatac")
-    return pkg[0].version if pkg else "unknown version"
+    # importlib.metadata: pkg_resources was removed from recent setuptools releases
+    try:
+        return metadata.version("maxatac")
+
+    except metadata.PackageNotFoundError:
+        return "unknown version"
 
 
 def remove_tags(l, tags):
@@ -198,15 +202,14 @@ def update_reference_genome_paths(args):
     Build path names based on the input reference genome. This function will take an input args Namespace object
     and create a path names based on the input reference genome.
 
+    Paths supplied on the command line are kept; the genome bundle only fills in unset ones.
+
     Args: args Namespace object containing the arguments from the parser
 
     Returns:    an augmented args parser
 
     """
     logging.info(f"Generating Paths for genome build: {args.genome} \n")
-
-    # build maxatac data path
-    maxatac_data_path = os.path.join(os.path.expanduser('~'), "opt", "maxatac", "data")
 
     # build genome specific paths
     blacklist_path = os.path.join(maxatac_data_path,
@@ -219,11 +222,11 @@ def update_reference_genome_paths(args):
 
     sequence_path = os.path.join(maxatac_data_path, f"{args.genome}/{args.genome}.2bit")  # sequence 2bit
 
-    # normalize paths
-    args.blacklist = blacklist_path
-    args.blacklist_bw = blacklist_bigwig_path
-    args.chrom_sizes = chrom_sizes_path
-    args.sequence = sequence_path
+    # normalize paths. getattr because not every subparser defines every one of these.
+    args.blacklist = getattr(args, "blacklist", None) or blacklist_path
+    args.blacklist_bw = getattr(args, "blacklist_bw", None) or blacklist_bigwig_path
+    args.chrom_sizes = getattr(args, "chrom_sizes", None) or chrom_sizes_path
+    args.sequence = getattr(args, "sequence", None) or sequence_path
     args.DATA_PATH = maxatac_data_path
 
     return args

@@ -4,7 +4,7 @@ import pandas as pd
 import pybedtools
 import tensorflow as tf
 
-from maxatac.utilities.constants import INPUT_CHANNELS, INPUT_LENGTH, ALL_CHRS
+from maxatac.utilities.constants import INPUT_CHANNELS, INPUT_LENGTH, ALL_CHRS, DEFAULT_MAX_ZOOMS
 from maxatac.utilities.system_tools import Mute
 
 with Mute():
@@ -30,7 +30,7 @@ def write_predictions_to_bigwig(df: pd.DataFrame,
                                 output_filename: str,
                                 chrom_sizes_dictionary: dict,
                                 chromosomes: list,
-                                max_zooms: int,
+                                max_zooms: int = DEFAULT_MAX_ZOOMS,
                                 agg_mean: bool = True
                                 ):
     """Write the predictions dataframe into a bigwig file
@@ -40,7 +40,7 @@ def write_predictions_to_bigwig(df: pd.DataFrame,
         output_filename (str): The output bigwig filename
         chrom_sizes_dictionary (dict): A dictionary of chromosome sizes used to form the bigwig file
         chromosomes (list): A list of chromosomes that you are predicting in
-        max_zooms (int, optional): The desired number of zoom levels to be retained in the output bigWig file. Defaults to 5. 
+        max_zooms (int, optional): The desired number of zoom levels to be retained in the output bigWig file. Defaults to DEFAULT_MAX_ZOOMS (1).
         agg_mean (bool, optional): Use aggregation method of mean. Defaults to True.
 
     Returns:
@@ -228,7 +228,9 @@ class PredictionDataGenerator(tf.keras.utils.Sequence):
                  input_channels: int = INPUT_CHANNELS,
                  input_length: int = INPUT_LENGTH,
                  batch_size=32,
-                 use_complement=False
+                 use_complement=False,
+                 ablation_type="none",
+                 ablation_value=0.0
                  ):
         """
         Initialize the training generator. This is a keras sequence class object. It is used
@@ -241,6 +243,8 @@ class PredictionDataGenerator(tf.keras.utils.Sequence):
         :param predict_roi_df: Dataframe that contains the BED intervals to predict on
         :param batch_size: Size of each training batch or # of examples per batch
         :param use_complement: Whether to use the forward or reverse (complement) strand
+        :param ablation_type: "none", "signal", or "sequence" ablation of the input matrix
+        :param ablation_value: fixed value used for the signal channel when ablation_type == "signal"
         """
         self.batch_size = batch_size
         self.predict_roi_df = predict_roi_df
@@ -250,6 +254,8 @@ class PredictionDataGenerator(tf.keras.utils.Sequence):
         self.input_channels = input_channels
         self.input_length = input_length
         self.use_complement = use_complement
+        self.ablation_type = ablation_type
+        self.ablation_value = ablation_value
 
         self.predict_roi_df.reset_index(inplace=True, drop=True)
 
@@ -319,7 +325,9 @@ class PredictionDataGenerator(tf.keras.utils.Sequence):
                                                 start=int(row.iloc[1]),
                                                 end=int(row.iloc[2]),
                                                 use_complement=self.use_complement,
-                                                reverse_matrix=self.use_complement)
+                                                reverse_matrix=self.use_complement,
+                                                ablation_type=self.ablation_type,
+                                                ablation_value=self.ablation_value)
 
                 # Append the matrix of values to the batch list
                 inputs_batch.append(input_matrix)
@@ -335,7 +343,9 @@ def make_stranded_predictions(roi_pool: pd.DataFrame,
                               chromosome: str,
                               number_intervals: int = 32,
                               input_channels: int = INPUT_CHANNELS,
-                              input_length: int = INPUT_LENGTH):
+                              input_length: int = INPUT_LENGTH,
+                              ablation_type: str = "none",
+                              ablation_value: float = 0.0):
     chr_roi_pool = roi_pool[roi_pool["chr"] == chromosome].copy()
 
     logging.info("Load pre-trained model")
@@ -350,7 +360,9 @@ def make_stranded_predictions(roi_pool: pd.DataFrame,
                                              input_length=input_length,
                                              predict_roi_df=chr_roi_pool,
                                              batch_size=batch_size,
-                                             use_complement=use_complement)
+                                             use_complement=use_complement,
+                                             ablation_type=ablation_type,
+                                             ablation_value=ablation_value)
 
     logging.info("Making predictions")
 

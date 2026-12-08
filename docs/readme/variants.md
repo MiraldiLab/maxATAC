@@ -8,7 +8,7 @@ The `variants` function is intended for using a maxATAC model to predict TF bind
 ## Example Command
 
 ```bash
-maxatac variants -m ELF1_99.h5 -signal GM12878__slop20bp_RP20M_minmax01.bw -name GM12878_ELF1 -s hg38.2bit --chromosome chr20 -variants_bed AD_risk_loci.bed
+maxatac variants -m ELF1_quant.h5 --signal GM12878_IS_slop20_RP20M_minmax01.bw -n GM12878_ELF1 -s hg38.2bit --chromosomes chr20 --variants_bed AD_risk_loci.bed
 ```
 
 ## Required Arguments
@@ -17,7 +17,7 @@ maxatac variants -m ELF1_99.h5 -signal GM12878__slop20bp_RP20M_minmax01.bw -name
 
 The genome build specified for this task (i.e. hg38). 
 
-### `-i`, `-s`, `--signal`
+### `-i`, `-bw`, `-signal`, `--signal`
 
 The ATAC-seq bigWig signal track that will be used to make predictions of TF binding. 
 

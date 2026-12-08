@@ -28,18 +28,32 @@ from maxatac.utilities.constants import (DEFAULT_TRAIN_VALIDATE_CHRS,
                                          LOG_LEVELS,
                                          DEFAULT_LOG_LEVEL,
                                          DEFAULT_TRAIN_EPOCHS,
+                                         DEFAULT_MAX_ZOOMS,
                                          DEFAULT_TRAIN_BATCHES_PER_EPOCH,
                                          BATCH_SIZE,
                                          VAL_BATCH_SIZE,
                                          INPUT_LENGTH,
                                          DEFAULT_TRAIN_CHRS,
                                          DEFAULT_VALIDATE_CHRS,
+                                         DEFAULT_THRESHOLD_CHR,
+                                         DEFAULT_PREDICT_THREADS,
                                          DEFAULT_ROUND,
                                          DEFAULT_TEST_CHRS,
                                          DEFAULT_BENCHMARKING_AGGREGATION_FUNCTION,
+                                         DEFAULT_BENCHMARKING_AGGREGATION_THRESHOLD,
                                          DEFAULT_BENCHMARKING_BIN_SIZE,
                                          ALL_CHRS,
-                                         AUTOSOMAL_CHRS
+                                         AUTOSOMAL_CHRS,
+                                         BINARY_OUTPUT_ACTIVATION,
+                                         QUANT_OUTPUT_ACTIVATION,
+                                         BINARY_LOSS,
+                                         QUANT_LOSS,
+                                         QUANT_LOSSES,
+                                         QUANT_TARGET_SCALE_FACTOR,
+                                         MAXATAC_DATA_REPO,
+                                         MODEL_VERSIONS,
+                                         DEFAULT_MODEL_VERSION,
+                                         MODEL_DIRS
                                          )
 
 
@@ -78,7 +92,9 @@ def get_parser():
     # Parent (general) parser
     parent_parser = argparse.ArgumentParser(add_help=False)
 
-    general_parser = argparse.ArgumentParser(description="Neural networks for predicting TF binding using ATAC-seq")
+    general_parser = argparse.ArgumentParser(description="quant-maxATAC: deep neural networks predicting quantitative TF ChIP-seq signal "
+                                                     "from ATAC-seq signal and DNA sequence",
+                                         allow_abbrev=False)
 
     # Add subparsers to the general parser and require that one is provided
     subparsers = general_parser.add_subparsers()
@@ -95,7 +111,8 @@ def get_parser():
                                 type=str,
                                 default="hg38",
                                 required=False,
-                                help="The reference genome build to use."
+                                help="The reference genome build to use. Can be given before or after the subcommand. "
+                                     "Default: hg38"
                                 )
 
     #############################################
@@ -125,6 +142,34 @@ def get_parser():
                              default=os.path.join(os.path.expanduser('~'), "opt"),
                              required=False,
                              help="Output results directory."
+                             )
+
+    data_parser.add_argument("--data_repo",
+                             dest="data_repo",
+                             type=str,
+                             default=MAXATAC_DATA_REPO,
+                             required=False,
+                             help="Git repository to install the reference data and models from. "
+                                  "Default: " + MAXATAC_DATA_REPO
+                             )
+
+    data_parser.add_argument("--data_version",
+                             dest="data_version",
+                             type=str,
+                             default=None,
+                             required=False,
+                             help="Tag or branch of the data repository to install (e.g. v2.0.0b1), or 'latest' "
+                                  "for the newest commit on its default branch. Default: the tag matching this "
+                                  "quant-maxATAC version (" + get_version() + "); development versions and "
+                                  "versions without a matching tag install the latest data."
+                             )
+
+    data_parser.add_argument("-y", "--yes",
+                             dest="yes",
+                             action="store_true",
+                             default=False,
+                             help="Overwrite an existing data directory, including any maxATAC v1 models, "
+                                  "without asking for confirmation."
                              )
 
     data_parser.add_argument("--loglevel",
@@ -162,11 +207,22 @@ def get_parser():
                                 required=True,
                                 help="Output filename base. The extension .bw will be added to the name."
                                 )
+
+    average_parser.add_argument("-q", "--quant",
+                                dest="quant",
+                                action='store_true',
+                                required=False,
+                                help="Round the averaged values to --decimal_points decimals (default 2). Intended for "
+                                     "quantitative prediction or ChIP-seq signal tracks."
+                                )
+
+
     # Add optional arguments to the parser
+    # dest must be chrom_sizes: update_reference_genome_paths fills that attribute from --genome when unset
     average_parser.add_argument("-cs", "--chrom_sizes", "--chromosome_sizes",
-                                dest="chromosome_sizes",
+                                dest="chrom_sizes",
                                 type=str,
-                                help="Input chromosome sizes file"
+                                help="Input chromosome sizes file. Default: the chromosome sizes of --genome"
                                 )
 
     average_parser.add_argument("-c", "--chroms", "--chromosomes",
@@ -180,7 +236,7 @@ def get_parser():
     average_parser.add_argument("--genome",
                                 dest="genome",
                                 type=str,
-                                default="hg38",
+                                default=argparse.SUPPRESS,
                                 required=False,
                                 help="The reference genome build to which the input file was aligned."
                                 )
@@ -188,10 +244,11 @@ def get_parser():
     average_parser.add_argument("--max_zooms",
                                 dest="max_zooms",
                                 type=int,
-                                default=5,
+                                default=DEFAULT_MAX_ZOOMS,
                                 required=False,
-                                help="The number of zoom levels that should be computed for the averaged bigWig file."
-                               )
+                                help="The number of zoom levels that should be computed for the averaged bigWig file. "
+                                     "Default: " + str(DEFAULT_MAX_ZOOMS)
+                                )
     
     average_parser.add_argument("-o", "--output", "--output_dir",
                                 dest="output_dir",
@@ -206,6 +263,13 @@ def get_parser():
                                 default="info",
                                 choices=LOG_LEVELS.keys(),
                                 help="Logging level. Default: " + DEFAULT_LOG_LEVEL
+                                )
+
+    average_parser.add_argument("--decimal_points",
+                                dest="decimal_points",
+                                type=int,
+                                default=2,
+                                help="Number of decimals to round the averaged values to when --quant is set. Default: 2"
                                 )
 
     #############################################
@@ -234,6 +298,28 @@ def get_parser():
                        help="Trained maxATAC model .h5 file."
                        )
 
+    predict_parser.add_argument("--model_version",
+                                dest="model_version",
+                                type=str,
+                                choices=MODEL_VERSIONS,
+                                default=DEFAULT_MODEL_VERSION,
+                                help="Model set to use. v2: quant-maxATAC models and <TF>_cross_celltype.tsv "
+                                     "calibration tables, from " + MODEL_DIRS["v2"] + "/ in the data directory. "
+                                     "v1: maxATAC v1 (binary) models and "
+                                     "<TF>_validationPerformance_vs_thresholdCalibration.tsv tables, from " +
+                                     MODEL_DIRS["v1"] + "/. Decides where --tf_name looks and how --cutoff_file "
+                                     "is read. Default: " + DEFAULT_MODEL_VERSION
+                                )
+
+    # Deprecated no-op kept so older command lines still parse: whether a prediction is
+    # quantitative follows from the model given via --tf_name/--model, not from a flag.
+    predict_parser.add_argument("--quant",
+                                dest="quant",
+                                action='store_true',
+                                default=False,
+                                help=argparse.SUPPRESS
+                                )
+
     predict_parser.add_argument("--seq", "--sequence",
                                 dest="sequence",
                                 type=str,
@@ -243,7 +329,7 @@ def get_parser():
     predict_parser.add_argument("--genome",
                                 dest="genome",
                                 type=str,
-                                default="hg38",
+                                default=argparse.SUPPRESS,
                                 required=False,
                                 help="The reference genome build to which the input file was aligned."
                                )
@@ -251,16 +337,36 @@ def get_parser():
     predict_parser.add_argument("--max_zooms",
                                 dest="max_zooms",
                                 type=int,
-                                default=5,
+                                default=DEFAULT_MAX_ZOOMS,
                                 required=False,
-                                help="The number of zoom levels that should be computed for the output bigWig file."
-                               )
+                                help="The number of zoom levels that should be computed for the output bigWig file. "
+                                     "Default: " + str(DEFAULT_MAX_ZOOMS)
+                                )
 
     predict_parser.add_argument("-i", "-s", "--signal",
                                 dest="signal",
                                 type=str,
                                 required=True,
                                 help="Input ATACseq bigwig file."
+                                )
+
+    predict_parser.add_argument("--ablation_type",
+                                dest="ablation_type",
+                                type=str,
+                                choices=["none", "signal", "sequence"],
+                                default="none",
+                                help="Ablate part of the input before prediction. 'signal' replaces the "
+                                     "ATAC-seq signal channel with a fixed value (see --ablation_value); "
+                                     "'sequence' dinucleotide-shuffles the DNA sequence channels. "
+                                     "Default: none (no ablation)."
+                                )
+
+    predict_parser.add_argument("--ablation_value",
+                                dest="ablation_value",
+                                type=float,
+                                default=0.0,
+                                help="Fixed value to substitute into the ATAC-seq signal channel when "
+                                     "--ablation_type signal is used. Default: 0.0"
                                 )
 
     predict_parser.add_argument("-o", "--output",
@@ -317,7 +423,7 @@ def get_parser():
                                 dest="name",
                                 required=True,
                                 type=str,
-                                help="Sting to use for filename. This should not include extensions. \
+                                help="String to use for filename. This should not include extensions. \
                                       Example: GM12878_CTCF"
                                 )
 
@@ -340,19 +446,30 @@ def get_parser():
                                 dest="cutoff_type",
                                 default="F1",
                                 type=str,
-                                help="Cutoff type (i.e. Precision)"
+                                choices=["Precision", "Recall", "F1", "Peak_Recall", "log2FC"],
+                                help="Metric whose calibration grid is used to pick the peak calling \
+                                      threshold. Peak_Recall is the fraction of unique ChIP-seq peaks \
+                                      recovered (v2 tables only); log2FC is log2(precision / random \
+                                      precision) (v1 tables only). Default: F1"
                                 )
 
     predict_parser.add_argument("-cv", "-cutoff_value", "--cutoff_value",
                                 dest="cutoff_value",
                                 type=float,
-                                help="Cutoff value for the cutoff type provided. Not used with F1 score."
+                                help="Cutoff value for the cutoff type provided. Optional for F1, where \
+                                      omitting it selects the threshold with the highest F1."
                                 )
 
     predict_parser.add_argument("-cf", "-cutoff_file", "--cutoff_file",
                                 dest="cutoff_file",
                                 type=str,
-                                help="Cutoff file provided in /data/models"
+                                help="Threshold calibration table used to turn --cutoff_type/--cutoff_value \
+                                      into a peak calling threshold on the prediction-score scale: \
+                                      <prefix>_cross_celltype.tsv from `maxatac threshold` for v2, or a v1 \
+                                      <TF>_validationPerformance_vs_thresholdCalibration.tsv with \
+                                      --model_version v1. Resolved from the bundled table of --model_version \
+                                      when --tf_name is used; an explicit path always wins. Without it, peak \
+                                      calling is skipped."
                                 )
 
     predict_parser.add_argument("-skip_call_peaks", "--skip_call_peaks",
@@ -366,8 +483,11 @@ def get_parser():
     predict_parser.add_argument("--threads",
                                 dest="threads",
                                 type=int,
-                                default=24,
-                                help="Number of processes to run prediction in parallel. Default: 24."
+                                default=DEFAULT_PREDICT_THREADS,
+                                help="Maximum number of chromosomes to predict in parallel. Each process loads "
+                                     "the full model and genome, so lower this if you run out of memory. "
+                                     "Capped by the number of chromosomes and available CPUs. Default: "
+                                     + str(DEFAULT_PREDICT_THREADS)
                                 )
 
     #############################################
@@ -382,10 +502,39 @@ def get_parser():
     train_parser.set_defaults(func=run_training)
 
     # Add arguments to the parser
+    train_parser.add_argument("--quant",
+                              dest="quant",
+                              action='store_true',
+                              default=False,
+                              help="Train a quantitative model: targets are the mean ChIP-seq signal per 32 bp bin "
+                                   "(times --target_scale_factor) and a regression loss is used. Without this "
+                                   "flag a binary (0/1 per bin, cross-entropy) model is trained."
+                              )
+
+    train_parser.add_argument("--loss",
+                              dest="loss",
+                              type=str,
+                              default=None,
+                              choices=[BINARY_LOSS] + QUANT_LOSSES,
+                              help="Loss function. Binary models only support " + BINARY_LOSS + ". Quantitative "
+                                   "(--quant) models accept: " + ", ".join(QUANT_LOSSES) + ". "
+                                   "Default: " + BINARY_LOSS + " for binary models, " + QUANT_LOSS + " for --quant models."
+                              )
+
+    train_parser.add_argument("--target_scale_factor",
+                              dest="target_scale_factor",
+                              type=float,
+                              required=False,
+                              default=QUANT_TARGET_SCALE_FACTOR,
+                              help="Multiplier applied to the per-bin mean ChIP-seq signal used as the training target "
+                                   "(--quant models only). Predictions come out on the same scaled units, so "
+                                   "benchmark gold standards must be scaled identically. Default: " + str(QUANT_TARGET_SCALE_FACTOR)
+                              )
+
     train_parser.add_argument("--genome",
                               dest="genome",
                               type=str,
-                              default="hg38",
+                              default=argparse.SUPPRESS,
                               required=False,
                               help="The reference genome build to which the input file was aligned."
                               )
@@ -423,8 +572,10 @@ def get_parser():
                               dest="output_activation",
                               type=str,
                               required=False,
-                              default="sigmoid",
-                              help="Activation function used for model output layer. Default: sigmoid"
+                              default=None,
+                              help="Activation function used for model output layer (any Keras activation name). "
+                                   "Default: " + BINARY_OUTPUT_ACTIVATION + " for binary models, "
+                                   + QUANT_OUTPUT_ACTIVATION + " for --quant models."
                               )
 
     train_parser.add_argument("--chroms",
@@ -459,8 +610,9 @@ def get_parser():
                               type=str,
                               required=False,
                               default="DCNN_V2",
-                              help="Specify the model architecture. Currently support DCNN_V2, RES_DCNN_V2, "
-                                   "MM_DCNN_V2 and MM_Res_DCNN_V2 "
+                              choices=["DCNN_V2"],
+                              help="Specify the model architecture. Currently only DCNN_V2 is supported. "
+                                   "Default: DCNN_V2"
                               )
 
     train_parser.add_argument("--rand_ratio",
@@ -518,7 +670,7 @@ def get_parser():
                               dest="prefix",
                               type=str,
                               default="maxatac_model",
-                              help="Output prefix. Default: weights"
+                              help="Output prefix for the model (.h5) and log files. Default: maxatac_model"
                               )
 
     train_parser.add_argument("--output",
@@ -546,7 +698,7 @@ def get_parser():
                               dest="threads",
                               type=int,
                               default=get_cpu_count(),
-                              help="Number of processes to run training in parallel. Default: 1"
+                              help="Number of processes to run training in parallel. Default: available CPU count"
                               )
 
     train_parser.add_argument("--loglevel",
@@ -646,7 +798,7 @@ def get_parser():
     normalize_parser.add_argument("--genome",
                                   dest="genome",
                                   type=str,
-                                  default="hg38",
+                                  default=argparse.SUPPRESS,
                                   required=False,
                                   help="The reference genome build to use."
                                 )
@@ -676,18 +828,31 @@ def get_parser():
 
     normalize_parser.add_argument("--clip",
                                   dest="clip",
-                                  type=bool,
-                                  required=False,
+                                  action="store_true",
                                   default=False,
-                                  help="Whether to clip minmax values to the range 0,1"
-                                 )
+                                  help="Clip min-max normalized values to the range [0, 1]. Default: False"
+                                  )
 
     normalize_parser.add_argument("--method",
                                   dest="method",
                                   type=str,
                                   default="min-max",
-                                  help="The method to use for normalization"
-                                 )
+                                  choices=["min-max", "zscore", "arcsinh", "log1p", "sqrt",
+                                           "three_fourths", "three_eighths"],
+                                  help="The method to use for normalization. min-max is the ATAC-seq input "
+                                       "normalization used by maxATAC; the variance-stabilizing transforms "
+                                       "(arcsinh, log1p, sqrt, three_fourths, three_eighths) are provided "
+                                       "for preparing quantitative ChIP-seq target tracks. Default: min-max"
+                                  )
+
+    normalize_parser.add_argument("--max_zooms",
+                                  dest="max_zooms",
+                                  type=int,
+                                  default=DEFAULT_MAX_ZOOMS,
+                                  required=False,
+                                  help="The number of zoom levels that should be computed for the normalized bigWig file. "
+                                       "Default: " + str(DEFAULT_MAX_ZOOMS)
+                                  )
 
     normalize_parser.add_argument("--max_percentile",
                                   dest="max_percentile",
@@ -723,12 +888,13 @@ def get_parser():
 
     # Add arguments to the parser
     # Add arguments to the parser
-    benchmark_prediction_filetype = benchmark_parser.add_mutually_exclusive_group(required=True)
+    # Required unless --random (checked in parse_arguments): the random baselines do not read the prediction
+    benchmark_prediction_filetype = benchmark_parser.add_mutually_exclusive_group(required=False)
 
     benchmark_prediction_filetype.add_argument("-bed", "--bed",
                                                dest="prediction",
                                                type=str,
-                                               help="The TF name for prediction"
+                                               help="Prediction file in BED format"
                                                )
 
     benchmark_prediction_filetype.add_argument("--bw", "--bigwig", "-bw",
@@ -737,11 +903,75 @@ def get_parser():
                                                help="Prediction bigWig file"
                                                )
 
+    benchmark_parser.add_argument("--alternative_prediction",
+                                  dest="alternative_prediction",
+                                  type=str,
+                                  default=None,
+                                  help="Optional second prediction bigWig file to combine with the primary prediction before benchmarking"
+                                  )
+
+    benchmark_parser.add_argument("--prediction_combine_operation",
+                                  dest="prediction_combine_operation",
+                                  type=str,
+                                  choices=["mean", "max", "rank_max"],
+                                  default="mean",
+                                  help="How to combine bins from the primary and alternative prediction bigWig files. "
+                                       "mean / max combine raw values where both provide one. rank_max converts each "
+                                       "track to per-chromosome percentile ranks (zero and missing bins get 0) and "
+                                       "takes the max; precision-recall benchmark only, not with --quant. Default: mean"
+                                  )
+
+    benchmark_parser.add_argument("--quant_gold_standard",
+                                  dest="quant_gold_standard",
+                                  type=str,
+                                  help="Quantitative gold standard bigWig (e.g. ChIP-seq signal on the same scale as "
+                                       "the model targets). Required with --quant."
+                                  )
+
+    benchmark_parser.add_argument("--quant_gs_null",
+                                  dest="quant_gs_null",
+                                  type=str,
+                                  help="Null-model bigWig for the quantitative gold standard, typically the average of "
+                                       "the quantitative gold standard tracks across all cell types for the TF "
+                                       "(build it with `maxatac average --quant`). R2_pred = 1 - SSE(prediction) / "
+                                       "SSE(null). Required with --quant."
+                                  )
+
     benchmark_parser.add_argument("--gold_standard",
                                   dest="gold_standard",
                                   type=str,
                                   required=True,
-                                  help="Gold Standard file"
+                                  help="Binary gold standard bigWig (1 = TF bound, 0 = unbound). Used for the "
+                                       "precision-recall benchmark; with --quant it only supplies chromosome sizes."
+                                  )
+
+    benchmark_parser.add_argument("--peak_based",
+                                  dest="peak_based",
+                                  action='store_true',
+                                  default=False,
+                                  help="Compute the precision-recall curve on gold-standard peak membership (a peak "
+                                       "counts as recovered once any of its bins is predicted) instead of per bin. "
+                                       "Binary benchmark only."
+                                  )
+
+    benchmark_parser.add_argument("--random",
+                                  dest="random",
+                                  action='store_true',
+                                  default=False,
+                                  help="With --peak_based, compute only the random baselines, Random AUP-UCPeR and "
+                                       "Random P@10%%UCPeR, from the gold standard, bin size and blacklist/whitelist. "
+                                       "The prediction is not read, so --bw/--bed is optional. Writes "
+                                       "<prefix>_<chromosome>_<bin_size>bp_random_UCPeR.tsv instead of the PRC file."
+                                  )
+
+    benchmark_parser.add_argument("--quant",
+                                  dest="quant",
+                                  action='store_true',
+                                  default=False,
+                                  help="Benchmark a quantitative prediction: reports MAE, R2_pred, Pearson and "
+                                       "Spearman correlation against --quant_gold_standard (using --quant_gs_null as "
+                                       "the null model) and writes an observed-vs-predicted scatter plot, instead of "
+                                       "the precision-recall / AUPRC analysis."
                                   )
 
     benchmark_parser.add_argument("-c", "--chroms", "--chromosomes",
@@ -766,14 +996,25 @@ def get_parser():
                                   dest="agg_function",
                                   type=str,
                                   default=DEFAULT_BENCHMARKING_AGGREGATION_FUNCTION,
-                                  help="Aggregation function to use for combining results into bins: \
-                                        max, mean, min"
+                                  choices=["max", "mean", "min", "sum"],
+                                  help="Aggregation function used to combine base-pair values into bins. max is the "
+                                       "binary default; mean is usually more appropriate for quantitative tracks. "
+                                       "Default: " + DEFAULT_BENCHMARKING_AGGREGATION_FUNCTION
+                                  )
+
+    benchmark_parser.add_argument("--agg_threshold",
+                                  dest="agg_threshold",
+                                  type=float,
+                                  default=DEFAULT_BENCHMARKING_AGGREGATION_THRESHOLD,
+                                  help="Threshold used when --agg sum is selected (binary benchmark only). The summed \
+                                        gold standard value is divided by the bin size and binarized to 1.0 when it \
+                                        is greater than or equal to this value. Default: " + str(DEFAULT_BENCHMARKING_AGGREGATION_THRESHOLD)
                                   )
 
     benchmark_parser.add_argument("--genome",
                                   dest="genome",
                                   type=str,
-                                  default="hg38",
+                                  default=argparse.SUPPRESS,
                                   required=False,
                                   help="The reference genome build to which the input file was aligned."
                                  )
@@ -782,7 +1023,8 @@ def get_parser():
                                   dest="round_predictions",
                                   type=int,
                                   default=DEFAULT_ROUND,
-                                  help="Round binned values to this number of decimal places"
+                                  help="Round binned prediction values to this number of decimal places (binary "
+                                       "benchmark only). Default: " + str(DEFAULT_ROUND)
                                   )
 
     benchmark_parser.add_argument("-n", "--name", "--prefix",
@@ -813,13 +1055,30 @@ def get_parser():
                                   help="The blacklisted regions to exclude in BigWig format"
                                   )
 
-    benchmark_parser.add_argument("-plot", "--plot",
-                                dest="plot",
-                                action="store_true",
-                                default=False,
-                                required=False,
-                                help="Plot the PR curve."
-                                )
+    benchmark_parser.add_argument("--whitelist_bw",
+                                  dest="whitelist_bw",
+                                  type=str,
+                                  default=None,
+                                  help="The whitelisted regions to include in BigWig format"
+                                  )
+
+    benchmark_parser.add_argument("--plot",
+                                  dest="plot",
+                                  action="store_true",
+                                  default=False,
+                                  required=False,
+                                  help="Write a precision-recall curve PNG next to the results TSV (binary benchmark "
+                                       "only; the quantitative benchmark always writes a scatter plot)."
+                                  )
+
+    # Deprecated upstream flag kept as a no-op so older command lines still parse (plotting is off by default)
+    benchmark_parser.add_argument("-skip_plot", "--skip_plot",
+                                  dest="skip_plot",
+                                  action="store_true",
+                                  default=False,
+                                  required=False,
+                                  help=argparse.SUPPRESS
+                                  )
     #############################################
     # Peaks subparser
     #############################################
@@ -832,7 +1091,8 @@ def get_parser():
     peaks_parser.set_defaults(func=run_call_peaks)
 
     # Add arguments to the parser
-    peaks_parser.add_argument("-prefix", "--prefix",
+    # dest values must match run_call_peaks: args.prefix and args.output
+    peaks_parser.add_argument("-n", "--name", "-prefix", "--prefix",
                               dest="prefix",
                               type=str,
                               required=False,
@@ -864,20 +1124,37 @@ def get_parser():
                               dest="cutoff_type",
                               default="F1",
                               type=str,
-                              help="Cutoff type (i.e. Precision). Default: F1"
+                              choices=["Precision", "Recall", "F1", "Peak_Recall", "log2FC"],
+                              help="Metric whose calibration grid is used to pick the peak calling \
+                                    threshold. Peak_Recall is the fraction of unique ChIP-seq peaks \
+                                    recovered (v2 tables only); log2FC is log2(precision / random \
+                                    precision) (v1 tables only). Default: F1"
                               )
 
     peaks_parser.add_argument("-cutoff_value", "--cutoff_value",
                               dest="cutoff_value",
                               type=float,
-                              help="Cutoff value for the cutoff type provided"
+                              help="Cutoff value for the cutoff type provided. Optional for F1, where \
+                                    omitting it selects the threshold with the highest F1."
                               )
 
     peaks_parser.add_argument("-cutoff_file", "--cutoff_file",
                               required=True,
                               dest="cutoff_file",
                               type=str,
-                              help="Cutoff file provided in /data/models"
+                              help="Threshold calibration table: <TF>_cross_celltype.tsv (v2, in " +
+                                   MODEL_DIRS["v2"] + "/<TF>/ of the data directory) or, with --model_version "
+                                   "v1, <TF>_validationPerformance_vs_thresholdCalibration.tsv (in " +
+                                   MODEL_DIRS["v1"] + "/<TF>/)"
+                              )
+
+    peaks_parser.add_argument("--model_version",
+                              dest="model_version",
+                              type=str,
+                              choices=MODEL_VERSIONS,
+                              default=DEFAULT_MODEL_VERSION,
+                              help="Format of --cutoff_file: v2 for quant-maxATAC tables, v1 for maxATAC v1 "
+                                   "tables. Default: " + DEFAULT_MODEL_VERSION
                               )
 
     peaks_parser.add_argument("-chromosomes",
@@ -941,7 +1218,7 @@ def get_parser():
     variants_parser.add_argument("--genome",
                                  dest="genome",
                                  type=str,
-                                 default="hg38",
+                                 default=argparse.SUPPRESS,
                                  required=False,
                                  help="The reference genome build to which the input file was aligned."
                                  )
@@ -1074,9 +1351,18 @@ def get_parser():
     prepare_parser.add_argument("--genome",
                                 dest="genome",
                                 type=str,
-                                default="hg38",
+                                default=argparse.SUPPRESS,
                                 required=False,
                                 help="The reference genome build to which the input file was aligned."
+                                )
+
+    prepare_parser.add_argument("--max_zooms",
+                                dest="max_zooms",
+                                type=int,
+                                default=DEFAULT_MAX_ZOOMS,
+                                required=False,
+                                help="The number of zoom levels that should be computed for the normalized output "
+                                     "bigWig file. Default: " + str(DEFAULT_MAX_ZOOMS)
                                 )
 
     prepare_parser.add_argument("-t", "-threads", "--threads",
@@ -1105,7 +1391,9 @@ def get_parser():
     #############################################
     threshold_parser = subparsers.add_parser("threshold",
                                              parents=[parent_parser],
-                                             help="Generate model threshold statistics."
+                                             help="Calibrate prediction-score thresholds against a binary gold standard "
+                                                  "and write the <prefix>_cross_celltype.tsv table used by "
+                                                  "`maxatac predict` and `maxatac peaks`."
                                              )
 
     # Set the default function
@@ -1129,16 +1417,18 @@ def get_parser():
                                   dest="chromosomes",
                                   type=str,
                                   nargs="+",
-                                  default=DEFAULT_VALIDATE_CHRS,
-                                  help="Chromosomes for thresholding predictions. \
-                                      Default: 1-22,X,Y"
+                                  default=[DEFAULT_THRESHOLD_CHR],
+                                  help="The single held-out chromosome used to calibrate thresholds. Exactly one "
+                                       "chromosome must be given. Default: "
+                                       + DEFAULT_THRESHOLD_CHR
                                   )
 
     threshold_parser.add_argument("--bin_size",
                                   dest="bin_size",
                                   type=int,
                                   default=DEFAULT_BENCHMARKING_BIN_SIZE,
-                                  help="Chromosomes for averaging"
+                                  help="Bin size (bp) used to compare predictions with the gold standard. Default: "
+                                       + str(DEFAULT_BENCHMARKING_BIN_SIZE)
                                   )
 
     threshold_parser.add_argument("--output",
@@ -1159,7 +1449,7 @@ def get_parser():
     threshold_parser.add_argument("--genome",
                                   dest="genome",
                                   type=str,
-                                  default="hg38",
+                                  default=argparse.SUPPRESS,
                                   required=False,
                                   help="The reference genome build to which the input BAM file was aligned."
                                  )
@@ -1173,14 +1463,19 @@ def get_parser():
     threshold_parser.add_argument("--blacklist_bed",
                                   dest="blacklist_bed",
                                   type=str,
-                                  help="The blacklisted regions to exclude in bigwig format."
+                                  help="The blacklisted regions to exclude in BED format. Default: the .bed file "
+                                       "next to --blacklist_bw."
                                   )
 
     threshold_parser.add_argument("--meta_file",
                                   dest="meta_file",
                                   type=str,
                                   required=True,
-                                  help="Meta file containing Prediction signal and GS path for all cell lines (.tsv format)"
+                                  help="Tab-separated meta file with one row per cell type and columns 'Prediction' "
+                                       "(prediction bigWig, quantitative or binary) and 'Binding_File' (binary gold "
+                                       "standard bigWig). Optional column 'ChIP_peaks' (ChIP-seq peak BED) defines the "
+                                       "unique peaks for the Peak_Recall (%% of peaks recovered) metric; without it, "
+                                       "runs of consecutive gold-standard bins are used."
                                   )
 
     #############################################
@@ -1289,10 +1584,50 @@ def parse_arguments(argsl, cwd_abs_path=None):
         argsl.append("")  # otherwise fails with error if empty
 
     # Create the parser
-    args, _ = get_parser().parse_known_args(argsl)
+    parser = get_parser()
+    args, _ = parser.parse_known_args(argsl)
 
     # Update the reference genome paths
     args = update_reference_genome_paths(args)
+
+    if args.func == run_training:
+        # Output activation and loss depend on the model type unless given explicitly
+        if args.output_activation is None:
+            args.output_activation = QUANT_OUTPUT_ACTIVATION if args.quant else BINARY_OUTPUT_ACTIVATION
+
+        if args.loss is None:
+            args.loss = QUANT_LOSS if args.quant else BINARY_LOSS
+
+        if not args.quant and args.loss != BINARY_LOSS:
+            parser.error(f"--loss {args.loss} requires --quant; binary models only support {BINARY_LOSS}")
+
+        if args.quant and args.loss == BINARY_LOSS:
+            parser.error(f"--loss {BINARY_LOSS} is for binary models; choose one of {', '.join(QUANT_LOSSES)} with --quant")
+
+    if args.func == run_thresholding and len(args.chromosomes) != 1:
+        # parse_known_args would otherwise silently drop the extras with nargs=1
+        parser.error("threshold calibrates on exactly one chromosome; got --chromosomes "
+                     + " ".join(args.chromosomes))
+
+    if args.func == run_benchmarking:
+        if args.random and not args.peak_based:
+            parser.error("--random requires --peak_based")
+
+        if args.quant and args.prediction_combine_operation == "rank_max":
+            parser.error("--prediction_combine_operation rank_max is for the precision-recall benchmark; "
+                         "it cannot be combined with --quant")
+
+        if args.random and args.quant:
+            parser.error("--random is for the peak-based binary benchmark; it cannot be combined with --quant")
+
+        if not args.random and not args.prediction:
+            parser.error("one of the arguments -bed/--bed --bw/--bigwig/-bw is required")
+
+    if args.func == run_benchmarking and args.quant:
+        missing = [flag for flag, value in (("--quant_gold_standard", args.quant_gold_standard),
+                                            ("--quant_gs_null", args.quant_gs_null)) if not value]
+        if missing:
+            parser.error("--quant requires " + " and ".join(missing))
 
     if args.func == run_training:
         args = normalize_args(
@@ -1303,9 +1638,10 @@ def parse_arguments(argsl, cwd_abs_path=None):
                 "chroms", "keep", "epochs", "batches", "max_queue_size",
                 "prefix", "plot", "lrate", "decay", "bin",
                 "minimum", "test_cell_lines", "rand_ratio",
-                "train_tf", "arch", "batch_size", "save_roi",
+                "train_tf", "arch", "quant","batch_size", "save_roi",
                 "val_batch_size", "target_scale_factor", "blacklist", "chrom_sizes",
-                "output_activation", "dense", "shuffle_cell_type", "rev_comp", "genome"
+                "output_activation", "dense", "shuffle_cell_type", "rev_comp", "genome", "loss", "pred_gs_meta",
+                "peak_based"
             ],
             cwd_abs_path
         )

@@ -1,6 +1,10 @@
 # Average
 
-The `average` function will average multiple bigwig files into a single bigwig file.
+The `average` function will average multiple bigwig files into a single bigwig file. Typical uses:
+
+* Averaging replicate ATAC-seq signal tracks before prediction.
+* Building the **null-model track** for the quantitative benchmark (`maxatac benchmark --quant_gs_null`): the average of the quantitative ChIP-seq gold standard tracks across all cell types for a TF.
+* Averaging quantitative prediction tracks (e.g. across models or replicates).
 
 ## Example
 
@@ -16,6 +20,12 @@ Example command using all flags:
 maxatac average -i *.bw -n IMR-90 -o ./test -c chr1 -cs hg38.chrom.sizes
 ```
 
+Building a per-TF null model from quantitative ChIP-seq tracks, rounded to 2 decimals:
+
+```bash
+maxatac average --quant --decimal_points 2 -i CTCF_*_signal.bw -n CTCF_signal_all_celltypes_avg
+```
+
 ## Required Arguments
 
 ### `-i`
@@ -28,27 +38,34 @@ The name string used to build the output filename. The extension `.bw` will be a
 
 ## Optional Arguments
 
+### `-q`, `--quant`
+
+Round the averaged values to `--decimal_points` decimals. Intended for quantitative prediction or ChIP-seq signal tracks, where full float precision inflates the output bigwig without adding information. Default: `False` (no rounding)
+
+### `--decimal_points`
+
+The number of decimals to round to when `--quant` is set. Default: `2`
+
+### `-cs`, `--chrom_sizes`, `--chromosome_sizes`
+
+The chromosome sizes file for the reference genome used during alignment. The current default is set for hg38.
+
 ### `-c`, `--chroms`, `--chromosomes`
 
-The chromosomes that are averaged together and written to output. Only the chromosomes in this list will be written to the output file. The current default list of chromosomes are restricted to the human autosomal chromosomes:
+The chromosomes that are averaged together and written to output. Only the chromosomes in this list will be written to the output file. The current default list of chromosomes are restricted to the autosomal chromosomes:
 
 ```bash
 chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22
 ```
 
-Note: this argument MUST be specified in conjunction with `--genome` and `--chrom_sizes` if the input file was aligned to a genome build other than hg38.
-
-### `-cs`, `--chrom_sizes`, `--chromosome_sizes`
-
-The chromosome sizes file for the reference genome used during alignment. The current default is set for hg38. Note: this argument MUST be specified in conjunction with `--genome` and `--chromosomes` if the input file was aligned to a genome build other than hg38.
-
 ### `--max_zooms`
-The number of zoom levels that should be computed for the averaged bigWig file. Zoom levels are pre-computed summary statistics that enable fast zooming into/out of a genomic region in a bigWig file when a visualization tool (e.g., IGV, UCSC Genome Browser). Lower values of this parameter result in slower loading of bigWig files in visualization tools, while higher values of this parameter result in a large memory overhead. The range of potential parameter values is (0-10). Default: 5. Note: if this argument is set to 0, the resulting bigWig files are NOT compatible with other bigWig tools (e.g., deepTools) and cannot be visualized using tools like IGV and the UCSC Genome Browser. Please see: https://github.com/deeptools/pyBigWig/blob/master/README.md for additional details.
 
-### `--loglevel`
-
-Set the logging level. Currently, the only working logging level is `ERROR`.
+The number of zoom levels to compute for the averaged bigWig file. Zoom levels are pre-computed summary statistics that let genome browsers (IGV, UCSC Genome Browser) zoom in and out of a region quickly; fewer levels mean slower loading in browsers, more levels mean more memory during writing. Valid range: `0`-`10`. Default: `1`. Note: a value of `0` produces a bigWig that is not compatible with other bigWig tools (e.g. deepTools) and cannot be visualized in IGV or the UCSC Genome Browser. See the [pyBigWig README](https://github.com/deeptools/pyBigWig/blob/master/README.md) for details.
 
 ### `-o`, `--output`, `--output_dir`
 
-The output directory. If the output directory is not supplied, the file will be created in the current working directory.
+The output directory. If the output directory is not supplied the file will be created in the current working directory.
+
+### `--loglevel`
+
+Logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info`.

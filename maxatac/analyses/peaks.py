@@ -1,11 +1,8 @@
-import pandas as pd
 import os
-from maxatac.utilities.peak_tools import call_peaks_per_chromosome, get_threshold
+from maxatac.utilities.peak_tools import call_peaks, write_peaks, get_threshold
 from maxatac.utilities.system_tools import get_dir
 import logging
 import multiprocessing
-from multiprocessing import Pool, Manager
-import pybedtools
 
 
 def run_call_peaks(args):
@@ -16,9 +13,12 @@ def run_call_peaks(args):
         chromosomes: The list of chromosomes to call peaks for
         BIN_SIZE: The size of the bin to use for peak calling
         prefix: The prefix for the output filename
-        cutoff_type: Choose between Precision, Recall, log2FC, and F1 to choose your cutoffs
+        cutoff_type: Choose between Precision, Recall, F1, and Peak_Recall (v2) or log2FC (v1) to choose your cutoffs
         cutoff_value: The value associated to cutoff type, i.e. Precision 0.75
-        cutoff_file: Chr2 cutoff file found in /maxATAC/data/models/YOUR_TF_MODEL/YOUR_TF_MODEL_validationPerformance_vs_thresholdCalibration.tsv
+        cutoff_file: Threshold calibration table, i.e.
+            ~/opt/maxatac/data/models-v2/YOUR_TF/YOUR_TF_cross_celltype.tsv (v2), or
+            ~/opt/maxatac/data/models-v1/YOUR_TF/YOUR_TF_validationPerformance_vs_thresholdCalibration.tsv (v1)
+        model_version: Format of cutoff_file, v2 (default) or v1
         output: The output directory to write the bed file
     
     Return:
@@ -41,7 +41,8 @@ def run_call_peaks(args):
 
     thresh = get_threshold(cutoff_file=args.cutoff_file,
                            cutoff_type=args.cutoff_type,
-                           cutoff_val=args.cutoff_value)
+                           cutoff_val=args.cutoff_value,
+                           model_version=args.model_version)
 
     logging.info(f"Input filename: {args.input_bigwig}" +
                  f"\n Target chroms: {args.chromosomes}" +
@@ -53,34 +54,12 @@ def run_call_peaks(args):
                  f"\n Output directory: {output_dir}" +
                  f"\n Output filename: {results_filename}")
 
-    with Pool(int(multiprocessing.cpu_count())) as p:
-        results_list = p.starmap(call_peaks_per_chromosome,
-                                 [(args.input_bigwig, chromosome, thresh, args.BIN_SIZE) for chromosome in
-                                  args.chromosomes]
-                                 )
+    # Same peak calling as `maxatac predict`: bins >= threshold, merged, max score kept
+    peaks_df = call_peaks(args.input_bigwig, args.chromosomes, thresh, bin_size=args.BIN_SIZE,
+                          processes=multiprocessing.cpu_count())
 
-    logging.info("Combining results for all chromosomes.")
-    # Concatenate results lists into a dataframe
-    results_df = pd.concat(results_list)
+    logging.info(f"Writing {len(peaks_df)} peaks to output {results_filename}.")
 
-    # Convert the dataframe to a bedtools object
-    peaks_bedtool = pybedtools.BedTool.from_dataframe(results_df)
-
-    # Sort the bed intervals
-    sorted_peaks = peaks_bedtool.sort()
-
-    # Merge overlapping intervals
-    merged_peaks = sorted_peaks.merge(c=4, o="max")
-
-    # Convert bedtool object to dataframe
-    BED_df = merged_peaks.to_dataframe()
-
-    logging.info(f"Writing results to output {results_filename}.")
-
-    # Write dataframe to a bed format file
-    BED_df.to_csv(results_filename,
-                  sep="\t",
-                  index=False,
-                  header=False)
+    write_peaks(peaks_df, results_filename)
 
     logging.info(f"Done!")
