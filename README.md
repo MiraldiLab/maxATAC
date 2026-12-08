@@ -172,25 +172,25 @@ With your own model file, pass its calibration table with `--cutoff_file`; witho
 maxatac predict -m CTCF_quant.h5 --cutoff_file CTCF_cross_celltype.tsv --signal GM12878_IS_slop20_RP20M_minmax01.bw -n GM12878_CTCF
 ```
 
-### Prediction in a specific genomic region(s)
-
-For predictions within specific regions of the genome, a `BED` file of genomic intervals, `roi` (regions of interest) are supplied:
-
-```bash
-maxatac predict -tf CTCF --signal GM12878_IS_slop20_RP20M_minmax01.bw -n GM12878_CTCF --roi ROI.bed
-```
-
 ### Prediction on a specific chromosome(s)
 
-For predictions on a single chromosome or subset of chromosomes, these can be provided using the `--chromosomes` argument:
+Predictions on a single chromosome or subset of chromosomes can be specified using the `--chromosomes` argument, as shown below:
 
 ```bash
 maxatac predict -tf CTCF --signal GM12878_IS_slop20_RP20M_minmax01.bw -n GM12878_CTCF --chromosomes chr3 chr5
 ```
 
+### Prediction in a specific genomic region(s)
+
+Predictions within specific regions of the genome (e.g., within a specific chromosome) can be specified by supplying a `BED` file of genomic intervals specifying `roi` (regions of interest), as shown below:
+
+```bash
+maxatac predict -tf CTCF --signal GM12878_IS_slop20_RP20M_minmax01.bw -n GM12878_CTCF --roi ROI.bed
+```
+
 ### Calling peaks with a different cutoff
 
-The prediction track can be re-thresholded without re-predicting using [`maxatac peaks`](./docs/readme/peaks.md):
+The prediction track can be re-thresholded without re-running `maxatac predict` using [`maxatac peaks`](./docs/readme/peaks.md). An example command is provided below:
 
 ```bash
 maxatac peaks -i GM12878_CTCF.bw -cutoff_file CTCF_cross_celltype.tsv -cutoff_type Recall -cutoff_value 0.5
@@ -198,45 +198,45 @@ maxatac peaks -i GM12878_CTCF.bw -cutoff_file CTCF_cross_celltype.tsv -cutoff_ty
 
 ## Training a maxATAC-v2 model
 
-[`maxatac train --quant`](./docs/readme/train.md) trains a quantitative model from a meta file that pairs, per cell type, a maxATAC-normalized ATAC-seq track with a **quantitative ChIP-seq signal track** (`Binding_File`) plus ATAC-seq and ChIP-seq peak files:
+[`maxatac train --quant`](./docs/readme/train.md) trains a quantitative model from a meta file that pairs, per cell type, a maxATAC-normalized ATAC-seq track with a **quantitative ChIP-seq signal track** (`Binding_File`), plus ATAC-seq and ChIP-seq peak files. An example command is provided below:
 
 ```bash
-maxatac train --quant --loss mse --target_scale_factor 1 --sequence hg38.2bit --meta_file CTCF_meta.tsv --output ./CTCF_quant --prefix CTCF_quant --shuffle_cell_type --rev_comp
+maxatac train --quant --loss mse --target_scale_factor 1 --sequence hg38.2bit --meta_file CTCF_meta.tsv --output ./CTCF_quant --prefix CTCF_quant --shuffle_cell_type
 ```
 
-Afterwards, [`maxatac threshold`](./docs/readme/threshold.md) builds the calibration table from validation-cell-type predictions, and [`maxatac benchmark --quant`](./docs/readme/benchmark.md) evaluates the predictions against quantitative gold standards.
+Afterwards, [`maxatac threshold`](./docs/readme/threshold.md) builds a calibration table from validation-cell-type predictions, and [`maxatac benchmark --quant`](./docs/readme/benchmark.md) evaluates predictions against quantitative gold standards.
 
-## Prediction bigwigs are large
+## Prediction bigWig file sizes 
 
-Each whole-genome prediction file is on the order of several hundred MB per TF, and the BED files ~60 MB. Multiply by the number of TF models you run for a single ATAC-seq input track. (Note: it only makes sense to generate predictions for TFs expressed in your cell type / conditions of interest.)
+Each whole-genome prediction bigWig file is on the order of several hundred MB per TF, and the BED files ~60 MB. Thus, a complete set of maxATAC predictions (for 144 TFs) on a single bigWig signal track can require ~90 GB of space. The `rezoom` function can reduce the size of bigWig files by >80% at the cost of visualization (see the [`maxatac rezoom` documentation](./docs/readme/rezoom.md).
+
+> Note: it only makes sense to generate predictions for TFs expressed in your cell type / conditions of interest.
 
 <!-- TODO: replace with measured sizes and the number of distributed maxATAC-v2 models. -->
-
 ___
 
 ## maxATAC-v2 functions
 
 | Subcommand                                            | Description                                                                                      |
 |-------------------------------------------------------|--------------------------------------------------------------------------------------------------|
+| [`average`](./docs/readme/average.md#Average)         | Average bigWig signal tracks (ATAC-seq, ChIP-seq, or prediction)                                 |
+| [`benchmark`](./docs/readme/benchmark.md#Benchmark)   | Benchmark predictions against ChIP-seq using AUPRC (for binary gold standards) or MAE/R²/Pearson/Spearman (for quantitative gold standards) |
 | [`data`](./docs/readme/data.md#Data)                  | Download reference data and models                                                               |
-| [`prepare`](./docs/readme/prepare.md#Prepare)         | Prepare input ATAC-seq data                                                                      |
-| [`average`](./docs/readme/average.md#Average)         | Average bigwig signal tracks (ATAC-seq, ChIP-seq or predictions)                                 |
-| [`normalize`](./docs/readme/normalize.md#Normalize)   | Normalize / transform bigwig signal tracks (min-max, z-score, arcsinh, log, sqrt, power)         |
-| [`train`](./docs/readme/train.md#Train)               | Train a quantitative (or binary) model                                                           |
-| [`threshold`](./docs/readme/threshold.md#Threshold)   | Calibrate prediction-score thresholds and write the `*_cross_celltype.tsv` table                  |
-| [`predict`](./docs/readme/predict.md#Predict)         | Predict TF ChIP-seq signal and, optionally, thresholded binding sites                            |
+| [`normalize`](./docs/readme/normalize.md#Normalize)   | Normalize / transform bigWig signal tracks (min-max, z-score, arcsinh, log, sqrt, power)         |
 | [`peaks`](./docs/readme/peaks.md#Peaks)               | Call "peaks" on prediction tracks using a calibrated threshold                                   |
-| [`rezoom`](./docs/readme/rezoom.md#Rezoom)            | Change the number of zoom levels of a bigWig file                                                |
-| [`benchmark`](./docs/readme/benchmark.md#Benchmark)   | Benchmark predictions against ChIP-seq: AUPRC (binary gold standard) or MAE/R²/Pearson/Spearman (quantitative gold standard) |
-| [`variants`](./docs/readme/variants.md#Variants)      | Predict sequence specific TF binding                                                             |
-
+| [`predict`](./docs/readme/predict.md#Predict)         | Predict TF ChIP-seq signal and, optionally, thresholded binding sites                            |
+| [`prepare`](./docs/readme/prepare.md#Prepare)         | Prepare input ATAC-seq data                                                                      |
+| [`rezoom`](./docs/readme/rezoom.md#Rezoom)            | Change the number of zoom levels of a bigWig signal track (ATAC-seq, ChIP-seq, or prediction)    |
+| [`threshold`](./docs/readme/threshold.md#Threshold)   | Calibrate prediction-score thresholds and write a `*_cross_celltype.tsv` table per TF model      |
+| [`train`](./docs/readme/train.md#Train)               | Train a quantitative (or binary) maxATAC model                                                   |
+| [`variants`](./docs/readme/variants.md#Variants)      | Predict sequence-specific TF binding                                                             |
 ___
 
 ## Publication
 
 <!-- TODO: add the maxATAC-v2 preprint / paper citation. -->
 
-The original maxATAC manuscript is available on [PLoS Computational Biology](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1010863).
+The original maxATAC manuscript is available in [PLoS Computational Biology](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1010863).
 
 ```pre
 Tareian Cazares, Faiz W. Rizvi, Balaji Iyer, Xiaoting Chen, Michael Kotliar, Joseph A. Wayman, Anthony Bejjani, Omer Donmez, Benjamin Wronowski, Sreeja Parameswaran, Leah C. Kottyan, Artem Barski, Matthew T. Weirauch, VB Surya Prasath, Emily R. Miraldi (2023) maxATAC: Genome-scale transcription-factor binding prediction from ATAC-seq with deep neural networks. PLoS Comput Biol 19(1): e1010863. https://doi.org/10.1371/journal.pcbi.1010863
