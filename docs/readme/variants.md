@@ -49,7 +49,7 @@ The path to a chromosome sizes file matching the specified genome build. This is
 
 ### `--loglevel`
 
-Logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info`.
+The logging level. Currently, the only working logging level is `ERROR`.
 
 ### `-o`, `--output_dir`
 
