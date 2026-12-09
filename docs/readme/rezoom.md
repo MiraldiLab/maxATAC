@@ -1,61 +1,55 @@
 # Rezoom
 
-The `rezoom` function rewrites a bigWig file with a different number of pre-computed zoom levels, for example to shrink a prediction or signal track (`--max_zooms 0` or `1`) or to make one load faster in a genome browser (up to `10`). The signal values are copied unchanged; missing values are written as `0`.
+The `rezoom` function rewrites a bigWig file to include a different number of pre-computed zoom levels. This can be used to e.g., shrink a bigWig prediction or signal track (`--max_zooms 0` or `1`) or to make a bigWig with fewer zoom levels load faster in a genome browser (up to `10`). The signal values are copied unchanged, with missing values are written as `0`.
 
 ## Examples
 
-Example command using only required flags:
+Below is an example command:
 
 ```bash
 maxatac rezoom -i U2OS.bw --prefix U2OS_maxZooms_0 --max_zooms 0
-```
-
-Example command using required and optional flags:
-
-```bash
-maxatac rezoom -i U2OS.bw --prefix U2OS_maxZooms_0 --max_zooms 0 -o ./test_rezoom --genome hg38 -c chr1 --chrom_sizes hg38.chrom.sizes
 ```
 
 ## Outputs
 
 | Filename         | Description                                                  |
 |------------------|--------------------------------------------------------------|
-| `<prefix>.bw`    | The input bigWig, restricted to `--chromosomes`, with `--max_zooms` zoom levels |
+| `<prefix>.bw`    | The input bigWig signal file, restricted to `--chromosomes` (if specified) and with `--max_zooms` zoom levels. |
 
 ## Required Arguments
 
 ### `-i`, `--input`
 
-The path to the input bigWig file.
+The path to an input bigWig file.
 
 ### `--prefix`
 
-The output filename, without extension. `.bw` is added.
+The prefix string used to build the output filename. The extension `.bw` will be added to the filename.
 
 ### `--max_zooms`
 
-The number of zoom levels to compute for the output bigWig file. Zoom levels are pre-computed summary statistics that let genome browsers (IGV, UCSC Genome Browser) zoom in and out of a region quickly; fewer levels mean slower loading in browsers, more levels mean larger files and more memory during writing. Valid range: `0`-`10` (other quant-maxATAC commands default to `1`). Note: a value of `0` produces a bigWig that is not compatible with other bigWig tools (e.g. deepTools) and cannot be visualized in IGV or the UCSC Genome Browser. See the [pyBigWig README](https://github.com/deeptools/pyBigWig/blob/master/README.md) for details.
+The number of zoom levels to compute for the output bigWig file. Zoom levels are pre-computed summary statistics that allow genome browsers (IGV, UCSC Genome Browser) zoom in and out of a region quickly. Fewer levels mean slower loading in browsers, while more levels mean larger files and more memory during writing. Valid range: `0`-`10` (other maxATAC-v2 commands default to `1`). Note: a value of `0` produces a bigWig that cannot be visualized in IGV or the UCSC Genome Browser. See the [pyBigWig README](https://github.com/deeptools/pyBigWig/blob/master/README.md) for further details.
 
 ## Optional Arguments
 
 ### `-c`, `--chroms`, `--chromosomes`
 
-The chromosomes to write to the output file. Default: the human autosomes `chr1`-`chr22`.
+The chromosomes to write to the output file. Default: the human autosomal chromosomes (`chr1`-`chr22`).
 
-Note: for a genome build other than hg38, set this together with `--genome` and `--chrom_sizes`.
+> Note: this argument MUST be specified in conjunction with both `--genome` and `--chrom_sizes` if the input file was aligned to a genome build other than hg38.
 
 ### `-cs`, `--chrom_sizes`
 
-The chromosome sizes file of the genome build the input was aligned to. Default: the chromosome sizes of `--genome` installed by [`maxatac data`](./data.md).
+The path to a chromosome sizes file matching the specified genome build. Default: the chromosome sizes file associated with `--genome`, if installed by [`maxatac data`](./data.md).
 
 ### `--genome`
 
-The genome build the input was aligned to, used to find the default `--chrom_sizes`. Default: `hg38`.
+TThe genome build specified for this task. Default: `hg38`.
 
 ### `-o`, `--output`, `--output_dir`
 
-The output directory. Default: the current working directory.
+The path to the output directory. Default: the current working directory.
 
 ### `--loglevel`
 
-Logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info`.
+The logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info`.
