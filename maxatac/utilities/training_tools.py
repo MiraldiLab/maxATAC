@@ -284,9 +284,10 @@ def get_input_matrix(signal_stream,
         signal_array = np.array(signal_stream.values(chromosome, start, end))
         input_matrix[4, :] = signal_array
 
-    # If reverse_matrix then reverse the matrix. This changes the left to right orientation.
+    # If reverse_matrix then reverse the positions (axis 1) of every channel, keeping the channel order.
+    # Together with use_complement this gives the reverse complement, with the signal reversed to match.
     if reverse_matrix:
-        input_matrix = input_matrix[::-1]
+        input_matrix = input_matrix[:, ::-1]
 
     return input_matrix.T
 
@@ -907,7 +908,7 @@ def model_selection(training_history, output_dir):
     epoch = df['val_dice_coef'].idxmax() + 1
 
     # Get the realpath to the best model
-    out = pd.DataFrame([glob.glob(output_dir + "/*" + str(epoch) + ".h5")], columns=['Best_Model_Path'])
+    out = pd.DataFrame([glob.glob(output_dir + "/*_" + str(epoch) + ".h5")], columns=['Best_Model_Path'])
 
     # Write the location of the best model to a file
     out.to_csv(output_dir + "/" + "best_epoch.txt", sep='\t', index=None, header=None)
@@ -937,7 +938,7 @@ def model_selection_v2(training_history, output_dir):
     epoch = df.iloc[val_loss_min_idx:]["train_val_loss_diff_abs_ratio"].idxmin() + 1
 
     # Get the realpath to the best model
-    out = pd.DataFrame([glob.glob(output_dir + "/*" + str(epoch) + ".h5")], columns=["Best_Model_Path"])
+    out = pd.DataFrame([glob.glob(output_dir + "/*_" + str(epoch) + ".h5")], columns=["Best_Model_Path"])
 
     # Write the location of the best model to a file
     out.to_csv(output_dir + "/" + "best_epoch.txt", sep="\t", index=None, header=None)

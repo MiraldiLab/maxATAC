@@ -2,8 +2,8 @@
 
 The `data` function downloads the reference data and models that the other functions look for by default under `~/opt/maxatac/data`:
 
-* the [quant-maxATAC_data](https://github.com/MiraldiLab/quant-maxATAC_data) repository (blacklists, chromosome sizes, TF models with their threshold calibration tables, and the `prepare` shell scripts), cloned into `~/opt/maxatac/data`. The models are kept in two folders, so neither set overwrites the other:
-  * `models-v2/<TF>/`: the quant-maxATAC models and `<TF>_cross_celltype.tsv` tables, used by default (`--model_version v2` in [`predict`](./predict.md#--model_version))
+* the [maxATAC-v2_data](https://github.com/MiraldiLab/maxATAC-v2_data) repository (blacklists, chromosome sizes, TF models with their threshold calibration tables, and the `prepare` shell scripts), cloned into `~/opt/maxatac/data`. The models are kept in two folders, so neither set overwrites the other:
+  * `models-v2/<TF>/`: the maxATAC-v2 models and `<TF>_cross_celltype.tsv` tables, used by default (`--model_version v2` in [`predict`](./predict.md#--model_version))
   * `models-v1/<TF>/`: the maxATAC v1 (binary) models and `<TF>_validationPerformance_vs_thresholdCalibration.tsv` tables, used with `--model_version v1`
 * the UCSC `.2bit` genome sequence for each requested genome, downloaded into `~/opt/maxatac/data/<genome>/`
 
@@ -11,7 +11,7 @@ The `data` function downloads the reference data and models that the other funct
 
 ## Overwriting existing data and maxATAC v1 models
 
-quant-maxATAC uses its own data repository instead of the maxATAC v1 [maxATAC_data](https://github.com/MiraldiLab/maxATAC_data) repository. If `~/opt/maxatac/data` already exists, `maxatac data` lists what is installed there (the source repository and how many models are in `models-v2/`, `models-v1/` and any old `models/` folder) and asks before replacing it:
+maxATAC-v2 uses its own data repository instead of the maxATAC v1 [maxATAC_data](https://github.com/MiraldiLab/maxATAC_data) repository. If `~/opt/maxatac/data` already exists, `maxatac data` lists what is installed there (the source repository and how many models are in `models-v2/`, `models-v1/` and any old `models/` folder) and asks before replacing it:
 
 ```
 The download will overwrite ~/opt/maxatac/data. Continue? [y/N]
@@ -47,11 +47,11 @@ Base directory to install into; data is placed in `<output>/maxatac/data`. Defau
 
 ### `--data_repo`
 
-Git repository to install the reference data and models from, e.g. a fork or mirror of quant-maxATAC_data. Default: `https://github.com/MiraldiLab/quant-maxATAC_data.git`
+Git repository to install the reference data and models from, e.g. a fork or mirror of maxATAC-v2_data. Default: `https://github.com/MiraldiLab/maxATAC-v2_data.git`
 
 ### `--data_version`
 
-Tag or branch of the data repository to install, e.g. `v2.0.0b1`, or `latest` for the newest commit on its default branch. Default: the data tag matching the installed quant-maxATAC version (`maxatac --version`), so code and models from the same release are used together. Development installs (versions ending in `.dev0`) and versions without a matching tag install the latest data, with a warning.
+Tag or branch of the data repository to install, e.g. `v2.0.0b1`, or `latest` for the newest commit on its default branch. Default: the data tag matching the installed maxATAC-v2 version (`maxatac --version`), so code and models from the same release are used together. Development installs (versions ending in `.dev0`) and versions without a matching tag install the latest data, with a warning.
 
 Releases are tagged with the same name in both repositories, following [PEP 440](https://peps.python.org/pep-0440/): `v2.0.0b1`, `v2.0.0b2`, … for previews, `v2.0.0rc1` for release candidates and `v2.0.0` for the release.
 

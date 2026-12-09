@@ -1,8 +1,8 @@
 name: End-to-end
 
 # The user path on real data: `maxatac data` -> `maxatac predict` -> `maxatac benchmark`
-#   inputs: https://github.com/MiraldiLab/quant-maxATAC_test_data (Git LFS)
-#   models: https://github.com/MiraldiLab/quant-maxATAC_data (installed by `maxatac data`)
+#   inputs: https://github.com/MiraldiLab/maxATAC-v2_test_data (Git LFS)
+#   models: https://github.com/MiraldiLab/maxATAC-v2_data (installed by `maxatac data`)
 # The steps themselves are in tests/e2e/run_e2e.sh so they can be run outside GitHub too.
 
 on:
@@ -35,7 +35,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  TEST_DATA_REPO: MiraldiLab/quant-maxATAC_test_data
+  TEST_DATA_REPO: MiraldiLab/maxATAC-v2_test_data
   DATA_VERSION: ${{ inputs.data_version }}
   TF_CPP_MIN_LOG_LEVEL: "2"
   CUDA_VISIBLE_DEVICES: ""
@@ -59,7 +59,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bedtools wget
 
       - name: Install ushuffle
-        # The PyPI release of ushuffle (a quant-maxATAC dependency) does not build; install it from source first.
+        # The PyPI release of ushuffle (a maxATAC-v2 dependency) does not build; install it from source first.
         # --no-build-isolation needs the build tools already installed. If the build fails, retry with Cython < 3.
         run: |
           # setuptools 82 removed pkg_resources, which older dependencies (e.g. TF 2.15-era tensorboard) still import
@@ -71,7 +71,7 @@ jobs:
           }
           python -c "from ushuffle import shuffle; print(shuffle(b'ACGTACGTAC', 2))"
 
-      - name: Install quant-maxATAC
+      - name: Install maxATAC-v2
         run: |
           pip install -e .
 

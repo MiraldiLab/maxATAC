@@ -154,7 +154,7 @@ def get_threshold(cutoff_file, cutoff_type, cutoff_val, model_version="v2"):
         hint = (" It looks like a maxATAC v1 table: use --model_version v1."
                 if V1_THRESHOLD_COLUMN in df.columns else "")
         raise ValueError(
-            f"{cutoff_file} is not a quant-maxATAC (v2) threshold calibration table: no 'Metric' "
+            f"{cutoff_file} is not a maxATAC-v2 threshold calibration table: no 'Metric' "
             f"column.{hint} Otherwise regenerate the table with `maxatac threshold`."
         )
 
@@ -222,7 +222,7 @@ def get_threshold_v1(df, cutoff_file, cutoff_type, cutoff_val):
         float: The threshold to apply to prediction scores.
     """
     if V1_THRESHOLD_COLUMN not in df.columns:
-        hint = " It looks like a quant-maxATAC (v2) table: use --model_version v2." if "Metric" in df.columns else ""
+        hint = " It looks like a maxATAC-v2 table: use --model_version v2." if "Metric" in df.columns else ""
         raise ValueError(f"{cutoff_file} is not a maxATAC v1 threshold calibration table: no "
                          f"'{V1_THRESHOLD_COLUMN}' column.{hint}")
 

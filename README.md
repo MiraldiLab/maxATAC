@@ -10,7 +10,7 @@ maxATAC-v2 is a Python package for **quantitative** Transcription Factor (TF) bi
 
 Major Changes from maxATAC v1:
 
-* **Model Output:** A `softplus` output layer and a regression loss (`poissonnll` by default) replace the sigmoid/cross-entropy head. Training targets are the mean ChIP-seq signal per 32bp bin (times a user-set `--target_scale_factor`); see [`train`](./docs/readme/train.md).
+* **Model Output:** A `softplus` output layer and a regression loss (`poissonnll` by default) replace the sigmoid/cross-entropy head. Training targets are the mean ChIP-seq signal per 32bp bin; see [`train`](./docs/readme/train.md).
 * **Prediction Tracks:** Predicted ChIP-seq signal (non-negative, unbounded), not 0–1 probabilities. Binary maxATAC v1 models can still run and output probabilities: `maxatac data` installs them in their own `models-v1/` folder, used with `--model_version v1` in calls to `maxatac predict`. The maxATAC-v2 models in `models-v2/` are the default.
 * **Peak Calls:** Still available. [`maxatac threshold`](./docs/readme/threshold.md) calibrates prediction-score thresholds against binary gold standards and writes a `<TF>_cross_celltype.tsv` table that [`maxatac predict`](./docs/readme/predict.md) and [`maxatac peaks`](./docs/readme/peaks.md) use to pick a cutoff for a target precision, recall, or F1.
 * **Benchmarking:** An additional quantitative mode (`maxatac benchmark --quant`) reports MAE, R², Pearson, and Spearman against a quantitative gold standard, alongside the original AUPRC analysis.
@@ -27,18 +27,22 @@ maxATAC-v2 requires python 3.9, `bedtools`, `samtools`, `pigz`, `wget`, `git`, `
 
 > The total install data requirements for maxATAC is ~2 GB.
 
-<!-- TODO: `pip install maxatac` installs the binary maxATAC v1 release from PyPI. Replace the git install below with
-the PyPI package name/version once maxATAC-v2 is published. Same applies to INSTALL.md. -->
-
 ### Installing with conda
 
 1. Create a conda environment for maxATAC-v2 using: `conda create -n maxATAC-v2 -c bioconda python=3.9 samtools wget bedtools ucsc-bedgraphtobigwig pigz`.
 
 > If you get an error regarding graphviz while training a model, re-install graphviz using `conda install graphviz`.
 
-2. Install maxATAC-v2 with `pip install git+https://github.com/MiraldiLab/maxATAC-v2.git@quant`.
+2. Activate the environment with `conda activate maxATAC-v2`, then install `ushuffle` from source before maxATAC-v2, because its PyPI release does not build. This needs `git` and a C compiler:
 
-<!-- TODO: `Replace the above path with the pip version once available -->
+   ```bash
+   pip install "setuptools<82" wheel
+   pip install --no-build-isolation git+https://github.com/guma44/ushuffle.git@b54df34f60246ff236ec58bbccb40af3cea608ed
+   ```
+
+   > If the build fails, run `pip install "cython<3"` and repeat the last command.
+
+3. Install maxATAC-v2 with `pip install git+https://github.com/MiraldiLab/maxATAC-v2.git@quant`.
 
 4. Test installation with `maxatac -h`.
 
@@ -48,15 +52,20 @@ the PyPI package name/version once maxATAC-v2 is published. Same applies to INST
 
 ### Installing with python virtualenv
 
-<!-- TODO: `Test installation with virtualenv -->
-
 1. Create a virtual environment for maxATAC-v2 with `virtualenv -p python3.9 maxatac`.
 
 2. Install required packages and make sure they are in your `$PATH`: samtools, bedtools, bedGraphToBigWig, wget, git, pigz.
 
-3. Install maxATAC-v2 with `pip install git+https://github.com/MiraldiLab/maxATAC-v2.git@quant`.
+3. Activate the environment with `source maxatac/bin/activate`, then install `ushuffle` from source before maxATAC-v2, because its PyPI release does not build. This needs `git` and a C compiler:
 
-<!-- TODO: `Replace the above path with the pip version once available -->
+   ```bash
+   pip install "setuptools<82" wheel
+   pip install --no-build-isolation git+https://github.com/guma44/ushuffle.git@b54df34f60246ff236ec58bbccb40af3cea608ed
+   ```
+
+   > If the build fails, run `pip install "cython<3"` and repeat the last command.
+
+4. Install maxATAC-v2 with `pip install git+https://github.com/MiraldiLab/maxATAC-v2.git@quant`.
 
 5. Test installation using `maxatac -h`.
 
@@ -196,18 +205,17 @@ maxatac peaks -i GM12878_CTCF.bw -cutoff_file CTCF_cross_celltype.tsv -cutoff_ty
 [`maxatac train --quant`](./docs/readme/train.md) trains a quantitative model from a meta file that pairs, per cell type, a maxATAC-normalized ATAC-seq track with a **quantitative ChIP-seq signal track** (`Binding_File`), plus ATAC-seq and ChIP-seq peak files. An example command is provided below:
 
 ```bash
-maxatac train --quant --loss mse --target_scale_factor 1 --sequence hg38.2bit --meta_file CTCF_meta.tsv --output ./CTCF_quant --prefix CTCF_quant --shuffle_cell_type
+maxatac train --quant --loss mse --sequence hg38.2bit --meta_file CTCF_meta.tsv --output ./CTCF_quant --prefix CTCF_quant --shuffle_cell_type
 ```
 
 Afterwards, [`maxatac threshold`](./docs/readme/threshold.md) builds a calibration table from validation-cell-type predictions, and [`maxatac benchmark --quant`](./docs/readme/benchmark.md) evaluates predictions against quantitative gold standards.
 
 ## Prediction bigWig file sizes 
 
-Each whole-genome prediction bigWig file is on the order of several hundred MB per TF, and the BED files ~60 MB. Thus, a complete set of maxATAC predictions (for 144 TFs) on a single bigWig signal track can require ~90 GB of space. The `rezoom` function can reduce the size of bigWig files by >80% at the cost of visualization (see the [`maxatac rezoom` documentation](./docs/readme/rezoom.md).
+Each whole-genome prediction bigWig file is on the order of several hundred MB per TF, and the BED files ~60 MB. Thus, a complete set of maxATAC predictions (for 144 TFs) on a single bigWig signal track can require ~90 GB of space. The `rezoom` function can reduce the size of bigWig files by >80% at the cost of visualization (see the [`maxatac rezoom` documentation](./docs/readme/rezoom.md)).
 
 > Note: it only makes sense to generate predictions for TFs expressed in your cell type / conditions of interest.
 
-<!-- TODO: replace with measured sizes and the number of distributed maxATAC-v2 models. -->
 ___
 
 ## maxATAC-v2 functions
@@ -228,8 +236,6 @@ ___
 ___
 
 ## Publication
-
-<!-- TODO: add the maxATAC-v2 preprint / paper citation. -->
 
 The original maxATAC manuscript is available in [PLoS Computational Biology](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1010863).
 

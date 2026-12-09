@@ -9,7 +9,7 @@ import subprocess
 from maxatac.utilities.system_tools import get_dir, check_data_packages_installed, get_version
 from maxatac.utilities.constants import MODEL_VERSIONS, MODEL_DIRS
 
-# Where maxATAC v1 and early quant-maxATAC data kept all models; replaced by models-v1/ and models-v2/
+# Where maxATAC v1 and early maxATAC-v2 data kept all models; replaced by models-v1/ and models-v2/
 LEGACY_MODEL_DIR = "models"
 
 # Release and pre-release versions (2.0.0, 2.0.0b1, 2.0.0rc1, 2.0.0.post1) have a data repository tag of the
@@ -40,7 +40,7 @@ def resolve_data_version(data_repo, data_version):
     Args:
         data_repo (str): Git repository URL or path
         data_version (str): --data_version: a tag or branch, "latest", or None for the tag matching this
-        quant-maxATAC version
+        maxATAC-v2 version
 
     Returns:
         str: Tag or branch to clone, or None to clone the latest commit on the default branch
@@ -58,14 +58,14 @@ def resolve_data_version(data_repo, data_version):
     version = get_version()
 
     if not RELEASE_VERSION.fullmatch(version):
-        logging.warning(f"quant-maxATAC {version} is a development version: installing the latest data from "
+        logging.warning(f"maxATAC-v2 {version} is a development version: installing the latest data from "
                         f"{data_repo}. Use --data_version to install a specific release.")
         return None
 
     tag = f"v{version}"
 
     if not remote_ref_exists(data_repo, tag):
-        logging.warning(f"{data_repo} has no {tag} tag matching quant-maxATAC {version}: installing the latest "
+        logging.warning(f"{data_repo} has no {tag} tag matching maxATAC-v2 {version}: installing the latest "
                         "data instead. Use --data_version to install a specific release.")
         return None
 
@@ -153,11 +153,11 @@ def confirm_overwrite(data_dir, assume_yes):
 
 
 def run_data(args):
-    """Download maxATAC reference data and the quant-maxATAC models
+    """Download maxATAC reference data and the maxATAC-v2 models
 
     Workflow overview
 
-    1) Pick the data version: --data_version, or the data repository tag matching this quant-maxATAC version
+    1) Pick the data version: --data_version, or the data repository tag matching this maxATAC-v2 version
     2) If a data directory already exists, ask the user to confirm the download will overwrite it
     3) Clone that version of the data repository into a temporary directory, so a failed clone leaves the old
        data in place

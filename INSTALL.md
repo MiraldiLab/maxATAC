@@ -1,26 +1,21 @@
-# quant-maxATAC: deep neural network models for quantitative transcription factor binding prediction from ATAC-seq
-
-<!-- TODO: `pip install maxatac` installs the binary maxATAC v1 release from PyPI. Replace the git install commands
-below with the PyPI package name/version once quant-maxATAC is published. -->
-
-<!-- TODO: update the Docker image version below with each release. -->
+# maxATAC-v2: deep neural network models for quantitative transcription factor binding prediction from ATAC-seq
 
 ## Install Instructions
 
-The reference data and models are installed with `maxatac data` once quant-maxATAC is installed (step 4). To install them by hand instead, follow steps 1-3.
+The reference data and models are installed with `maxatac data` once maxATAC-v2 is installed (step 4). To install them by hand instead, follow steps 1-3.
 
-### 1. Download the data repository located on github: [quant-maxATAC_data](https://github.com/MiraldiLab/quant-maxATAC_data)
+### 1. Download the data repository located on github: [maxATAC-v2_data](https://github.com/MiraldiLab/maxATAC-v2_data)
 
-This replaces the maxATAC v1 [maxATAC_data](https://github.com/MiraldiLab/maxATAC_data) repository. The quant-maxATAC models are in its `models-v2/` folder (the default); the maxATAC v1 (binary) models are in `models-v1/`, used with `--model_version v1`. If you have an existing `~/opt/maxatac/data`, move it out of the way first.
+This replaces the maxATAC v1 [maxATAC_data](https://github.com/MiraldiLab/maxATAC_data) repository. The maxATAC-v2 models are in its `models-v2/` folder (the default); the maxATAC v1 (binary) models are in `models-v1/`, used with `--model_version v1`. If you have an existing `~/opt/maxatac/data`, move it out of the way first.
 
-### 2. Clone it into the location quant-maxATAC looks in by default:
+### 2. Clone it into the location maxATAC-v2 looks in by default:
 
 ```bash
 mkdir -p ~/opt/maxatac
-git clone --depth 1 https://github.com/MiraldiLab/quant-maxATAC_data.git ~/opt/maxatac/data
+git clone --depth 1 https://github.com/MiraldiLab/maxATAC-v2_data.git ~/opt/maxatac/data
 ```
 
-To match a quant-maxATAC release, clone the data tag of the same name, e.g. `git clone --depth 1 --branch v2.0.0b1 ...`. `maxatac data` does this for you.
+To match a maxATAC-v2 release, clone the data tag of the same name, e.g. `git clone --depth 1 --branch v2.0.0b1 ...`. `maxatac data` does this for you.
 
 ### 3. Then download the hg38.2bit file from UCSC next to the hg38 reference files
 
@@ -36,11 +31,20 @@ wget https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit -O ~/opt/
 
 > If you get an error installing ucsc-bedgraphtobigwig try `conda install -c bioconda ucsc-bedgraphtobigwig`
 
-2. Install quant-maxATAC with `pip install git+https://github.com/MiraldiLab/quant-maxATAC.git@quant`
+2. Activate the environment with `conda activate maxatac`, then install `ushuffle` from source before maxATAC-v2, because its PyPI release does not build. This needs `git` and a C compiler:
 
-3. Test installation with `maxatac -h`
+   ```bash
+   pip install "setuptools<82" wheel
+   pip install --no-build-isolation git+https://github.com/guma44/ushuffle.git@b54df34f60246ff236ec58bbccb40af3cea608ed
+   ```
 
-4. Download reference data with `maxatac data`
+   > If the build fails, run `pip install "cython<3"` and repeat the last command.
+
+3. Install maxATAC-v2 with `pip install git+https://github.com/MiraldiLab/quant-maxATAC.git@quant`
+
+4. Test installation with `maxatac -h`
+
+5. Download reference data with `maxatac data`
 
 #### Installing with python virtualenv
 
@@ -48,15 +52,24 @@ wget https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit -O ~/opt/
 
 2. Install required packages and make sure they are on your PATH: samtools, bedtools, bedGraphToBigWig, wget, git, pigz.
 
-3. Install quant-maxATAC with `pip install git+https://github.com/MiraldiLab/quant-maxATAC.git@quant`
+3. Activate the environment with `source maxatac/bin/activate`, then install `ushuffle` from source before maxATAC-v2, because its PyPI release does not build. This needs `git` and a C compiler:
 
-4. Test installation with `maxatac -h`
+   ```bash
+   pip install "setuptools<82" wheel
+   pip install --no-build-isolation git+https://github.com/guma44/ushuffle.git@b54df34f60246ff236ec58bbccb40af3cea608ed
+   ```
 
-#### Running quant-maxATAC with Docker
+   > If the build fails, run `pip install "cython<3"` and repeat the last command.
 
-Every quant-maxATAC release publishes a CPU Docker image, built from the release after its tests pass: `ghcr.io/miraldilab/quant-maxatac:<version>`, for example `2.0.0rc1`. The [release notes](https://github.com/MiraldiLab/maxATAC/releases) list the image of each release. `:latest` points to the newest final release; pre-releases (`b`, `rc`) are only available by version.
+4. Install maxATAC-v2 with `pip install git+https://github.com/MiraldiLab/quant-maxATAC.git@quant`
 
-The image contains quant-maxATAC and the tools it calls (bedtools, samtools, pigz, bedGraphToBigWig, git, wget), but no reference data or models: keep those on your machine in `~/opt/maxatac` and mount that folder into the container.
+5. Test installation with `maxatac -h`
+
+#### Running maxATAC-v2 with Docker
+
+Every maxATAC-v2 release publishes a CPU Docker image, built from the release after its tests pass: `ghcr.io/miraldilab/quant-maxatac:<version>`, for example `2.0.0rc1`. The [release notes](https://github.com/MiraldiLab/maxATAC/releases) list the image of each release. `:latest` points to the newest final release; pre-releases (`b`, `rc`) are only available by version.
+
+The image contains maxATAC-v2 and the tools it calls (bedtools, samtools, pigz, bedGraphToBigWig, git, wget), but no reference data or models: keep those on your machine in `~/opt/maxatac` and mount that folder into the container.
 
 1. Install and start [Docker](https://docs.docker.com/get-docker/)
 2. Pull the image:
@@ -71,7 +84,7 @@ The image contains quant-maxATAC and the tools it calls (bedtools, samtools, pig
    docker run --rm --user "$(id -u):$(id -g)" -v ~/opt/maxatac:/home/maxatac/opt/maxatac ghcr.io/miraldilab/quant-maxatac:2.0.0rc1 maxatac data
    ```
 
-4. Run quant-maxATAC with the data folder and your working directory mounted, for example:
+4. Run maxATAC-v2 with the data folder and your working directory mounted, for example:
 
    ```bash
    docker run --rm --user "$(id -u):$(id -g)" -v ~/opt/maxatac:/home/maxatac/opt/maxatac -v "$PWD":/work ghcr.io/miraldilab/quant-maxatac:2.0.0rc1 maxatac predict --tf_name CTCF --signal sample.bw --prefix sample_CTCF

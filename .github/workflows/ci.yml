@@ -48,7 +48,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bedtools
 
       - name: Install ushuffle
-        # The PyPI release of ushuffle (a quant-maxATAC dependency) does not build; install it from source first.
+        # The PyPI release of ushuffle (a maxATAC-v2 dependency) does not build; install it from source first.
         # --no-build-isolation needs the build tools already installed. If the build fails, retry with Cython < 3.
         run: |
           # setuptools 82 removed pkg_resources, which older dependencies (e.g. TF 2.15-era tensorboard) still import
@@ -60,7 +60,7 @@ jobs:
           }
           python -c "from ushuffle import shuffle; print(shuffle(b'ACGTACGTAC', 2))"
 
-      - name: Install quant-maxATAC
+      - name: Install maxATAC-v2
         run: |
           pip install -e . pytest flake8
 

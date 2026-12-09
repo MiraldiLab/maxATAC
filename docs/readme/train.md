@@ -12,10 +12,7 @@ The `train` function will train a maxATAC-v2 model using the supplied ATAC-seq a
 | `CHIP_Peaks`       | The path to the ChIP-seq peak BED file                                                                                                              |
 | `Train_Test_Label` | The `Train` or `Test` label. `Train` means that the model will utilize the data from this cell type during model training. `Test` means that the model will NOT use this data during model training. |
 
-<!-- TODO: state the ChIP-seq track type/units used for the released quant models (e.g. MACS2 fold-enrichment,
-RP20M, `maxatac normalize --method ...`) and the --target_scale_factor they were trained with. -->
-
-> **Note: maxATAC was built with version 2.5.0 of tensorflow -- newer versions of tensorflow may not be compatible. Therefore, if you experience errors in running `train`, check the version of tensorflow installed in your environment.**
+> **Note: maxATAC-v2 requires TensorFlow 2.14 or 2.15 (`tensorflow>=2.14,<2.16`); newer versions are not supported. If you experience errors in running `train`, check the version of TensorFlow installed in your environment.**
 
 ## Approach
 
@@ -32,7 +29,7 @@ General Steps:
 
 Every 1,024 bp training example is split into 32 bins of 32 bp each. The per-bin target depends on the model type:
 
-* **`--quant` (quantitative model):** the target is the *mean* ChIP-seq signal of `Binding_File` across the 32 bp, multiplied by `--target_scale_factor`. The model uses a `softplus` output layer and a regression loss (`--loss`, default `mse`). Predictions are therefore on the same (scaled) units as the ChIP-seq targets.
+* **`--quant` (quantitative model):** the target is the *mean* ChIP-seq signal of `Binding_File` across the 32 bp. The model uses a `softplus` output layer and a regression loss (`--loss`, default `poissonnll`). Predictions are therefore on the same units as the ChIP-seq targets.
 * **Binary model (default):** the target is `1` if more than half of the 32 bp overlap a ChIP-seq peak in `Binding_File` (the fraction is `BINARY_TARGET_MIN_PEAK_FRACTION = 0.5` in `maxatac/utilities/constants.py`; `Binding_File` must be a 0/1 peak track), else `0`. The model uses a `sigmoid` output layer and cross-entropy loss (maxATAC v1 behaviour).
 
 ### Model selection
@@ -58,7 +55,7 @@ The path of the selected model is written to `best_epoch.txt` in the output dire
 Quantitative (maxATAC-v2-style) model:
 
 ```bash
-maxatac train --quant --loss mse --target_scale_factor 1 --sequence hg38.2bit --meta_file CTCF_meta.tsv --output ./CTCF_quant --prefix CTCF_quant --shuffle_cell_type
+maxatac train --quant --loss mse --sequence hg38.2bit --meta_file CTCF_meta.tsv --output ./CTCF_quant --prefix CTCF_quant --shuffle_cell_type
 ```
 
 Binary (maxATAC-v1-style) model:
@@ -71,7 +68,7 @@ maxatac train --arch DCNN_V2 --sequence hg38.2bit --meta_file CTCF_meta.tsv --ou
 
 ### `--meta_file`
 
-TThe path to the meta file that describes the training data available (described above).
+The path to the meta file that describes the training data available (described above).
 
 ## Optional Arguments
 
@@ -121,6 +118,12 @@ The loss function. Binary models only support `cross_entropy`. Quantitative mode
 
 > Note: only the `mse` and `poissonnll` losses have been extensively tested for the maxATAC-v2 publication.
 
+The four `multinomialnll*` losses also need TensorFlow Probability, which is not installed by default:
+
+```bash
+pip install "tensorflow-probability>=0.22,<0.24"
+```
+
 ### `--max_queue_size`
 
 The maximum number of batches queued by the data-generator workers. Default: `2 * --threads`
@@ -157,7 +160,7 @@ The proportion of random regions to use per training and validation batch. This 
 
 ### `--rev_comp`
 
-A flag that specifies the use of the reverse complement sequence in addition to the reference sequence for training. Default: `False`
+If set, each training and validation example is reverse-complemented with a probability of 0.5: the DNA sequence is reverse-complemented, and the ATAC-seq signal and ChIP-seq targets are reversed to match. Default: `False`
 
 ### `--save_roi`
 
@@ -174,10 +177,6 @@ The path to the 2bit DNA sequence for the genome build of interest. Default: the
 ### `--shuffle_cell_type`
 
 A flag that specifies whether training ROI cell type labels should be shuffled. This is related to "pan-cell" training, as described in the maxATAC manuscript. Default: `True`
-
-### `--target_scale_factor`
-
-The multiplier applied to the per-bin mean ChIP-seq signal used as the training target (for `--quant` models only). Predictions are produced on the same scaled units, so any quantitative gold standard signal file used with [`maxatac benchmark --quant`](./benchmark.md) must be scaled identically. Default: `1`
 
 ### `--tchroms`
 

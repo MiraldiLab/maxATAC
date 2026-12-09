@@ -1,6 +1,6 @@
 # Rezoom
 
-The `rezoom` function rewrites a bigWig file to include a different number of pre-computed zoom levels. This can be used to e.g., shrink a bigWig prediction or signal track (`--max_zooms 0` or `1`) or to make a bigWig with fewer zoom levels load faster in a genome browser (up to `10`). The signal values are copied unchanged, with missing values are written as `0`.
+The `rezoom` function rewrites a bigWig file to include a different number of pre-computed zoom levels. This can be used to e.g., shrink a bigWig prediction or signal track (`--max_zooms 0` or `1`) or to make a bigWig with fewer zoom levels load faster in a genome browser (up to `10`). The signal values are copied unchanged, and missing values are written as `0`.
 
 ## Examples
 
@@ -44,7 +44,7 @@ The path to a chromosome sizes file matching the specified genome build. Default
 
 ### `--genome`
 
-TThe genome build specified for this task. Default: `hg38`.
+The genome build specified for this task. Default: `hg38`.
 
 ### `-o`, `--output`, `--output_dir`
 

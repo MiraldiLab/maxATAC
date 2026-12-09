@@ -33,7 +33,7 @@ Description of filename parts:
 * `IS` : Insertion sites
 * `slop20`: Slop size 20
 * `RP20M`: Read depth normalized to 20,000,000 reads
-* `minmax01`: Min-max normalized between 0 and 1
+* `minmax01`: Min-max normalized, using the 99th percentile of the non-zero signal as the maximum. The values are not clipped, so signal above that percentile is greater than 1.
 
 ## Required Arguments
 
@@ -91,6 +91,10 @@ The number of zoom levels to compute for the normalized bigWig file (`*_minmax01
 ### `-t`, `-threads`
 
 The number of threads to use. Default: Get available CPU count.
+
+### `--genome`
+
+The reference genome build. It is used to resolve the default `--chrom_sizes`, `--blacklist` and `--blacklist_bw`, which are looked up in `~/opt/maxatac/data/<genome>/` (see [`maxatac data`](./data.md)). It can be given before or after the subcommand. Only hg38 has been tested extensively. Default: `hg38`
 
 ### `--loglevel`
 

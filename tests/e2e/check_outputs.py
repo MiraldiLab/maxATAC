@@ -181,7 +181,7 @@ def report(args):
     with open(args.metrics_out, "w") as metrics_file:
         json.dump(metrics, metrics_file, indent=2)
 
-    summary = "\n".join([f"### quant-maxATAC e2e: GM12878 {chrom}:{start:,}-{end:,}",
+    summary = "\n".join([f"### maxATAC-v2 e2e: GM12878 {chrom}:{start:,}-{end:,}",
                          "",
                          "| Metric | Value | Baseline | Status |",
                          "|---|---|---|---|",

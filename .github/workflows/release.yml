@@ -1,10 +1,10 @@
 name: Release
 
 # Push a version tag to release, e.g.
-#   git tag -a v2.0.0b2 -m "q-maxATAC v2 preview 2" && git push xc v2.0.0b2
+#   git tag -a v2.0.0b2 -m "maxATAC-v2 preview 2" && git push xc v2.0.0b2
 #
 # 0. Checks the tag first: it must be a canonical PEP 440 version (v2.0.0rc1, not v2.0.0-rc.1) and
-#    MiraldiLab/quant-maxATAC_data must have the same tag
+#    MiraldiLab/maxATAC-v2_data must have the same tag
 # 1. Runs CI and the end-to-end test on the tagged commit, the latter with the data repository tag of the same
 #    name (`maxatac data --data_version <tag>`)
 # 2. Builds the sdist and wheel and checks their version matches the tag
@@ -25,7 +25,7 @@ permissions:
   contents: read
 
 env:
-  DATA_REPO: https://github.com/MiraldiLab/quant-maxATAC_data.git
+  DATA_REPO: https://github.com/MiraldiLab/maxATAC-v2_data.git
 
 jobs:
   tag:
@@ -53,7 +53,7 @@ jobs:
           if tag != "v" + version:
               sys.exit(f"::error::Tag {tag} is not a canonical PEP 440 version: it would be released as {version}, and "
                        f"`maxatac data` would look for data tag v{version}. Delete {tag} and tag v{version} instead, "
-                       f"here and in quant-maxATAC_data")
+                       f"here and in maxATAC-v2_data")
           print(f"{tag}: version {version}")
           '
 
@@ -203,7 +203,7 @@ jobs:
           IMAGE: ${{ needs.image.outputs.image }}
         run: |
           {
-            echo "quant-maxATAC ${GITHUB_REF_NAME}, tested with [quant-maxATAC_data ${GITHUB_REF_NAME}](https://github.com/MiraldiLab/quant-maxATAC_data/tree/${GITHUB_REF_NAME})."
+            echo "maxATAC-v2 ${GITHUB_REF_NAME}, tested with [maxATAC-v2_data ${GITHUB_REF_NAME}](https://github.com/MiraldiLab/maxATAC-v2_data/tree/${GITHUB_REF_NAME})."
             echo
             echo "Install: \`pip install https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/$(cd dist && ls *.whl)\`, then \`maxatac data\` installs the matching models."
             echo
@@ -223,7 +223,7 @@ jobs:
 
           gh release create "${GITHUB_REF_NAME}" \
             --repo "${GITHUB_REPOSITORY}" \
-            --title "quant-maxATAC ${GITHUB_REF_NAME}" \
+            --title "maxATAC-v2 ${GITHUB_REF_NAME}" \
             --notes-file notes.md \
             --generate-notes \
             ${prerelease} \

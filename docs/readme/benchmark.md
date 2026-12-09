@@ -22,6 +22,12 @@ maxatac benchmark --bw GM12878_CTCF_chr1.bw --gold_standard GM12878_CTCF_ENCODE_
 maxatac benchmark --bw primary.bw --alternative_prediction secondary.bw --prediction_combine_operation max --gold_standard GM12878_CTCF_ENCODE_IDR.bw --chromosomes chr1 --bin_size 200 -n GM12878_CTCF_combined
 ```
 
+Random baselines for the peak-based benchmark (no prediction needed):
+
+```bash
+maxatac benchmark --peak_based --random --gold_standard GM12878_CTCF_ENCODE_IDR.bw --chromosomes chr1 --bin_size 200 -n GM12878_CTCF
+```
+
 Quantitative benchmark:
 
 ```bash
@@ -36,6 +42,9 @@ Binary benchmark, per chromosome:
 |-----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
 | `<prefix>_<chr>_<bin_size>bp_PRC.tsv`   | Precision, recall and threshold for every point on the PR curve, with `AUPRC`, `Total_GoldStandard_Bins`, `Random_AUPRC`, `log2FC_AUPRC_Random_AUPRC` and `Precision_at_10_Percent_Recall` |
 | `<prefix>_<chr>_<bin_size>bp_PRC.png`   | PR curve (only with `--plot`)                                                                                                 |
+| `<prefix>_<chr>_<bin_size>bp_random_UCPeR.tsv`| Only with `--random`, in place of the files above: `Random_AUPRC` and `Random_Precision_at_10_Percent_Recall` |
+
+With `--peak_based`, `_PRC.tsv` also has `Total_GoldStandard_Peaks`, `Random_Precision_at_10_Percent_Recall` and `log2FC_Precision_at_10_Percent_Recall_Random`. `AUPRC` and `Random_AUPRC` then hold the peak-based area (AUP-UCPeR, area under precision vs. unique-peak recall) and its expected value for a random ranking.
 
 Quantitative benchmark, per chromosome:
 
@@ -48,9 +57,9 @@ Quantitative benchmark, per chromosome:
 
 ## Required Arguments
 
-### `--bw, --bigwig, -bw` or `-bed, --bed`
+### `--bw, --bigwig, -bw`
 
-The prediction to benchmark, as a bigwig signal track (`--bw`) or BED file (`--bed`). Any bigwig signal track can be compared against a gold standard this way, not only maxATAC predictions.
+The prediction to benchmark, as a bigwig signal track. Any bigwig signal track can be compared against a gold standard this way, not only maxATAC predictions. Not needed with `--random`.
 
 ### `--gold_standard`
 
@@ -68,7 +77,7 @@ Run the quantitative benchmark (MAE, `R2_pred`, Pearson, Spearman, scatter plot)
 
 ### `--quant_gold_standard`
 
-The quantitative gold standard bigwig (e.g. ChIP-seq signal). It must be on the same scale as the model's training targets (see [`--target_scale_factor`](./train.md#--target_scale_factor)).
+The quantitative gold standard bigwig (e.g. ChIP-seq signal). It must be on the same scale as the model's training targets (see [Quantitative vs. binary targets](./train.md#quantitative-vs-binary-targets)).
 
 ### `--quant_gs_null`
 
@@ -92,6 +101,8 @@ The size of the bin to use for aggregating the single base-pair predictions. Def
 
 The method used to aggregate the single base-pair values into bins, applied to the prediction and the gold standard(s). Options: `max`, `mean`, `min`, `sum`. Default: `max`, which is the binary default; `mean` is usually more appropriate for quantitative tracks.
 
+In the binary benchmark, a gold-standard bin is positive if its `max`, `mean` or `min` value is greater than 0. With `sum`, the label is set by `--agg_threshold`, and the binned prediction is also divided by the bin size (except when two predictions are combined with `rank_max`).
+
 See the [pyBigWig documentation](https://github.com/deeptools/pyBigWig#compute-summary-information-on-a-range) for more details.
 
 ### `--agg_threshold`
@@ -104,7 +115,11 @@ Binary benchmark only. Round the binned prediction values to this number of deci
 
 ### `--peak_based`
 
-Binary benchmark only. Compute the precision-recall curve on gold-standard *peak membership* (a peak counts as recovered once any of its bins is predicted above the threshold) instead of per bin. Default: `False`
+Binary benchmark only. Compute the precision-recall curve on gold-standard *peak membership* (a peak counts as recovered once any of its bins is predicted at or above the threshold) instead of per bin. A peak is a run of consecutive positive bins; each negative bin counts on its own. Adds columns to the results (see [Outputs](#outputs)). Default: `False`
+
+### `--random`
+
+Only compute the random baselines of the peak-based benchmark, from the gold standard, bin size and blacklist/whitelist. The prediction is not read. Requires `--peak_based` and cannot be combined with `--quant`. Default: `False`
 
 ### `--plot`
 
@@ -116,7 +131,10 @@ An optional second prediction bigwig to benchmark together with the primary pred
 
 ### `--prediction_combine_operation`
 
-How to combine bins when both `--bw` and `--alternative_prediction` provide a value: `mean` or `max`. Default: `mean`
+How to combine `--bw` and `--alternative_prediction`: `mean`, `max` or `rank_max`. Default: `mean`
+
+* `mean`, `max`: combine the values of bins where both files provide one.
+* `rank_max` (binary benchmark only): convert each track to percentile ranks over all bins of the chromosome (zero and missing bins get 0), then take the higher of the two. Use it when the tracks are on different scales. The thresholds in the results are then percentiles.
 
 ### `-o, --output_directory`
 
@@ -129,6 +147,10 @@ The path to the blacklist bigwig signal track of regions that should be excluded
 ### `--whitelist_bw`
 
 The path to a whitelist bigwig signal track of regions that should be included. When provided, benchmarking is restricted to bins that overlap the whitelist track (in addition to blacklist exclusion).
+
+### `--genome`
+
+The reference genome build. It is used to resolve the default `--blacklist_bw`, which are looked up in `~/opt/maxatac/data/<genome>/` (see [`maxatac data`](./data.md)). It can be given before or after the subcommand. Only hg38 has been tested extensively. Default: `hg38`
 
 ### `--loglevel`
 

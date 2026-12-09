@@ -1,5 +1,5 @@
 #################################################################
-# quant-maxATAC (CPU)
+# maxATAC-v2 (CPU)
 #
 # Build:  docker build -t quant-maxatac --build-arg MAXATAC_VERSION=2.0.0b2 .
 #         MAXATAC_VERSION is the release without its "v" (the git tag is not copied into the image). It decides
@@ -55,7 +55,7 @@ FROM python:${PYTHON_VERSION}-slim-bookworm
 ARG MAXATAC_VERSION=""
 # GHCR links the image to this repository (release.yml passes the repository that built it)
 ARG SOURCE_URL=https://github.com/MiraldiLab/quant-maxATAC
-LABEL org.opencontainers.image.title="quant-maxATAC" \
+LABEL org.opencontainers.image.title="maxATAC-v2" \
       org.opencontainers.image.description="Deep neural networks predicting quantitative TF ChIP-seq signal from ATAC-seq signal and DNA sequence" \
       org.opencontainers.image.source="${SOURCE_URL}" \
       org.opencontainers.image.version="${MAXATAC_VERSION}" \

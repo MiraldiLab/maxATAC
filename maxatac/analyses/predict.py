@@ -51,7 +51,7 @@ def run_prediction(args):
     startTime = timeit.default_timer()
 
     # If the user provides the TF name, use the model and calibration table bundled for --model_version:
-    # v2 (quant-maxATAC) in models-v2/<TF>/, v1 (maxATAC v1, binary) in models-v1/<TF>/
+    # v2 (maxATAC-v2) in models-v2/<TF>/, v1 (maxATAC v1, binary) in models-v1/<TF>/
     if args.TF:
         model_dir = os.path.join(args.DATA_PATH, MODEL_DIRS[args.model_version], args.TF)
         model_files = glob.glob(os.path.join(model_dir, args.TF + "*.h5"))

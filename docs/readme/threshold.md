@@ -2,9 +2,9 @@
 
 The `threshold` function calibrates prediction-score thresholds for a model against binary gold standards and writes the **threshold calibration table** (`<prefix>_cross_celltype.tsv`) that [`maxatac predict`](./predict.md) and [`maxatac peaks`](./peaks.md) use to turn a requested precision, recall, or F1-score into a cutoff on the prediction track.
 
-Because quantitative models output predicted ChIP-seq signal rather than probabilities, the calibrated thresholds are on the predicted-signal scale of the model used. A table must therefore be generated from predictions of the model (or an equivalently scaled model) to which the thresholds will be applied. The tables distributed with the quant-maxATAC models live in `~/opt/maxatac/data/models-v2/<TF>/` and are downloaded as part of the maxATAC data repository when `maxatac data` is called.
+Because quantitative models output predicted ChIP-seq signal rather than probabilities, the calibrated thresholds are on the predicted-signal scale of the model used. A table must therefore be generated from predictions of the model (or an equivalently scaled model) to which the thresholds will be applied. The tables distributed with the maxATAC-v2 models live in `~/opt/maxatac/data/models-v2/<TF>/` and are downloaded as part of the maxATAC data repository when `maxatac data` is called.
 
-`maxatac threshold` writes tables in the maxATAC-v2 format by default. These tables are read by `maxatac predict` and `maxatac peaks` with the default argument: `--model_version v2`. The maxATAC-v1 tables (`<TF>_validationPerformance_vs_thresholdCalibration.tsv` in `models-v1/<TF>/`) come with the v1 models and are read with `--model_version v1`.
+`maxatac threshold` writes tables in the maxATAC-v2 format. These tables are read by `maxatac predict` and `maxatac peaks` with the default argument: `--model_version v2`. The maxATAC-v1 tables (`<TF>_validationPerformance_vs_thresholdCalibration.tsv` in `models-v1/<TF>/`) come with the v1 models and are read with `--model_version v1`.
 
 > Note: `maxatac threshold` no longer generates maxATAC-v1-style calibration tables.
 
@@ -71,9 +71,13 @@ The output filename prefix. For the distributed models, this should be the TF na
 
 The bin size (bp) at which predictions and gold standards are compared. Default: `200`
 
+### `--blacklist_bed`
+
+The path to a blacklist BED file of regions to exclude, used to count the non-blacklisted bins. Default: the `.bed` file with the same basename as `--blacklist_bw`, in the same directory.
+
 ### `--blacklist_bw`
 
-The path to a blacklist bigWig signal file of regions to exclude. A BED file with the same basename must be available in the same directory (it is used to build the non-blacklisted bin count). Default: the maxATAC-defined blacklist for hg38.
+The path to a blacklist bigWig signal file of regions to exclude. Unless `--blacklist_bed` is given, a BED file with the same basename must be in the same directory. Default: the maxATAC-defined blacklist for hg38.
 
 ### `--chromosomes`
 
@@ -82,6 +86,10 @@ The single held-out chromosome used to calibrate the thresholds. Exactly one chr
 ### `--chrom_sizes`
 
 The path to a chromosome sizes file. Default: hg38.chrom.sizes.
+
+### `--genome`
+
+The reference genome build. It is used to resolve the default `--chrom_sizes` and `--blacklist_bw`, which are looked up in `~/opt/maxatac/data/<genome>/` (see [`maxatac data`](./data.md)). It can be given before or after the subcommand. Only hg38 has been tested extensively. Default: `hg38`
 
 ### `--loglevel`
 

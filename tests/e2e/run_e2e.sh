@@ -2,11 +2,11 @@
 # End-to-end test of the user path: maxatac data -> maxatac predict -> maxatac benchmark, plus maxatac peaks
 #
 # Predicts one TF on a slice of chr1 from the GM12878 test inputs in
-# https://github.com/MiraldiLab/quant-maxATAC_test_data (Git LFS: clone with `git lfs` installed)
+# https://github.com/MiraldiLab/maxATAC-v2_test_data (Git LFS: clone with `git lfs` installed)
 # and benchmarks the prediction against the ChIP-seq gold standard on the same slice.
 #
 # Used by .github/workflows/e2e.yml; runs the same way on a workstation or the cluster:
-#   TEST_DATA=/path/to/quant-maxATAC_test_data/data bash tests/e2e/run_e2e.sh
+#   TEST_DATA=/path/to/maxATAC-v2_test_data/data bash tests/e2e/run_e2e.sh
 #
 # Environment (all optional):
 #   TEST_DATA   directory with the test inputs              Default: test_data/data

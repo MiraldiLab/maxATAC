@@ -66,6 +66,10 @@ The number of zoom levels to compute for the averaged bigWig file. Zoom levels a
 
 The output directory. If the output directory is not supplied the file will be created in the current working directory.
 
+### `--genome`
+
+The reference genome build. It is used to resolve the default `--chrom_sizes`, which are looked up in `~/opt/maxatac/data/<genome>/` (see [`maxatac data`](./data.md)). It can be given before or after the subcommand. Only hg38 has been tested extensively. Default: `hg38`
+
 ### `--loglevel`
 
 Logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info`.

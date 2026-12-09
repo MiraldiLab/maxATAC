@@ -79,6 +79,21 @@ def normalize_args(args, skip_list=[], cwd_abs_path=None):
     return argparse.Namespace(**normalized_args)
 
 
+class NotImplementedOption(argparse.Action):
+    """
+    An option that is not implemented: passing it stops the run with an error.
+
+    It is hidden from --help, and args.<dest> keeps its default. Defining it is what makes passing it an error,
+    because parse_arguments uses parse_known_args and would silently ignore an unknown option.
+    """
+
+    def __init__(self, option_strings, dest, **kwargs):
+        super().__init__(option_strings, dest, nargs="?", help=argparse.SUPPRESS, **kwargs)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        parser.error(f"{option_string} is not implemented.")
+
+
 def get_parser():
     """Build parsers with user input.
     
@@ -92,7 +107,7 @@ def get_parser():
     # Parent (general) parser
     parent_parser = argparse.ArgumentParser(add_help=False)
 
-    general_parser = argparse.ArgumentParser(description="quant-maxATAC: deep neural networks predicting quantitative TF ChIP-seq signal "
+    general_parser = argparse.ArgumentParser(description="maxATAC-v2: deep neural networks predicting quantitative TF ChIP-seq signal "
                                                      "from ATAC-seq signal and DNA sequence",
                                          allow_abbrev=False)
 
@@ -127,13 +142,15 @@ def get_parser():
     data_parser.set_defaults(func=run_data)
 
     # Add arguments to the parser
+    # default=SUPPRESS: a subparser default would overwrite --genome given before the subcommand
+    # (the top-level default is hg38; parse_arguments turns it into a list for data)
     data_parser.add_argument("--genome",
                              dest="genome",
                              type=str,
                              nargs="+",
-                             default=["hg38"],
+                             default=argparse.SUPPRESS,
                              required=False,
-                             help="The reference genome build to download."
+                             help="The reference genome build(s) to download, or all. Default: hg38"
                              )
 
     data_parser.add_argument("--output", "-o",
@@ -160,7 +177,7 @@ def get_parser():
                              required=False,
                              help="Tag or branch of the data repository to install (e.g. v2.0.0b1), or 'latest' "
                                   "for the newest commit on its default branch. Default: the tag matching this "
-                                  "quant-maxATAC version (" + get_version() + "); development versions and "
+                                  "maxATAC-v2 version (" + get_version() + "); development versions and "
                                   "versions without a matching tag install the latest data."
                              )
 
@@ -303,7 +320,7 @@ def get_parser():
                                 type=str,
                                 choices=MODEL_VERSIONS,
                                 default=DEFAULT_MODEL_VERSION,
-                                help="Model set to use. v2: quant-maxATAC models and <TF>_cross_celltype.tsv "
+                                help="Model set to use. v2: maxATAC-v2 models and <TF>_cross_celltype.tsv "
                                      "calibration tables, from " + MODEL_DIRS["v2"] + "/ in the data directory. "
                                      "v1: maxATAC v1 (binary) models and "
                                      "<TF>_validationPerformance_vs_thresholdCalibration.tsv tables, from " +
@@ -507,7 +524,7 @@ def get_parser():
                               action='store_true',
                               default=False,
                               help="Train a quantitative model: targets are the mean ChIP-seq signal per 32 bp bin "
-                                   "(times --target_scale_factor) and a regression loss is used. Without this "
+                                   "and a regression loss is used. Without this "
                                    "flag a binary (0/1 per bin, cross-entropy) model is trained."
                               )
 
@@ -523,12 +540,8 @@ def get_parser():
 
     train_parser.add_argument("--target_scale_factor",
                               dest="target_scale_factor",
-                              type=float,
-                              required=False,
-                              default=QUANT_TARGET_SCALE_FACTOR,
-                              help="Multiplier applied to the per-bin mean ChIP-seq signal used as the training target "
-                                   "(--quant models only). Predictions come out on the same scaled units, so "
-                                   "benchmark gold standards must be scaled identically. Default: " + str(QUANT_TARGET_SCALE_FACTOR)
+                              action=NotImplementedOption,
+                              default=QUANT_TARGET_SCALE_FACTOR
                               )
 
     train_parser.add_argument("--genome",
@@ -889,19 +902,17 @@ def get_parser():
     # Add arguments to the parser
     # Add arguments to the parser
     # Required unless --random (checked in parse_arguments): the random baselines do not read the prediction
-    benchmark_prediction_filetype = benchmark_parser.add_mutually_exclusive_group(required=False)
+    benchmark_parser.add_argument("--bw", "--bigwig", "-bw",
+                                  dest="prediction",
+                                  type=str,
+                                  help="Prediction bigWig file"
+                                  )
 
-    benchmark_prediction_filetype.add_argument("-bed", "--bed",
-                                               dest="prediction",
-                                               type=str,
-                                               help="Prediction file in BED format"
-                                               )
-
-    benchmark_prediction_filetype.add_argument("--bw", "--bigwig", "-bw",
-                                               dest="prediction",
-                                               type=str,
-                                               help="Prediction bigWig file"
-                                               )
+    # BED predictions cannot be read; kept so that passing one gives a clear error instead of being ignored
+    benchmark_parser.add_argument("-bed", "--bed",
+                                  dest="prediction",
+                                  action=NotImplementedOption
+                                  )
 
     benchmark_parser.add_argument("--alternative_prediction",
                                   dest="alternative_prediction",
@@ -960,7 +971,7 @@ def get_parser():
                                   default=False,
                                   help="With --peak_based, compute only the random baselines, Random AUP-UCPeR and "
                                        "Random P@10%%UCPeR, from the gold standard, bin size and blacklist/whitelist. "
-                                       "The prediction is not read, so --bw/--bed is optional. Writes "
+                                       "The prediction is not read, so --bw is optional. Writes "
                                        "<prefix>_<chromosome>_<bin_size>bp_random_UCPeR.tsv instead of the PRC file."
                                   )
 
@@ -979,9 +990,8 @@ def get_parser():
                                   type=str,
                                   nargs="+",
                                   default=DEFAULT_TEST_CHRS,
-                                  help="Chromosomes list for analysis. \
-                                        Optionally with regions in a form of chrN:start-end. \
-                                        Default: main human chromosomes, whole length"
+                                  help="Chromosomes list for analysis. Each chromosome is benchmarked over its whole "
+                                       "length. Default: " + " ".join(DEFAULT_TEST_CHRS)
                                   )
 
     benchmark_parser.add_argument("--bin_size",
@@ -1153,18 +1163,17 @@ def get_parser():
                               type=str,
                               choices=MODEL_VERSIONS,
                               default=DEFAULT_MODEL_VERSION,
-                              help="Format of --cutoff_file: v2 for quant-maxATAC tables, v1 for maxATAC v1 "
+                              help="Format of --cutoff_file: v2 for maxATAC-v2 tables, v1 for maxATAC v1 "
                                    "tables. Default: " + DEFAULT_MODEL_VERSION
                               )
 
-    peaks_parser.add_argument("-chromosomes",
+    peaks_parser.add_argument("-c", "--chroms", "--chromosomes", "-chromosomes",
                               dest="chromosomes",
                               type=str,
                               nargs="+",
                               default=AUTOSOMAL_CHRS,
-                              help="Chromosomes list for analysis. \
-                              Optionally with regions in a form of chrN:start-end. \
-                              Default: main human chromosomes, whole length"
+                              help="Chromosomes list for analysis. Each chromosome is used over its whole length. "
+                                   "'all' means chr1-22. Default: chr1-22"
                               )
 
     peaks_parser.add_argument("--loglevel",
@@ -1535,10 +1544,11 @@ def get_parser():
                                help = "The number of zoom levels that should be computed for the input bigWig file. See: https://github.com/deeptools/pyBigWig/blob/master/README.md for additional details."
                               )
 
+    # default=SUPPRESS: a subparser default would overwrite --genome given before the subcommand (top-level default: hg38)
     rezoom_parser.add_argument("--genome",
                                dest = "genome",
                                type = str,
-                               default = "hg38",
+                               default = argparse.SUPPRESS,
                                required = False,
                                help = "The genome build corresponding to the input bigWig file (default: hg38)."
                               )
@@ -1590,6 +1600,10 @@ def parse_arguments(argsl, cwd_abs_path=None):
     # Update the reference genome paths
     args = update_reference_genome_paths(args)
 
+    if args.func == run_data and isinstance(args.genome, str):
+        # --genome given before the subcommand is a single name; data takes a list of genomes
+        args.genome = [args.genome]
+
     if args.func == run_training:
         # Output activation and loss depend on the model type unless given explicitly
         if args.output_activation is None:
@@ -1621,7 +1635,7 @@ def parse_arguments(argsl, cwd_abs_path=None):
             parser.error("--random is for the peak-based binary benchmark; it cannot be combined with --quant")
 
         if not args.random and not args.prediction:
-            parser.error("one of the arguments -bed/--bed --bw/--bigwig/-bw is required")
+            parser.error("the argument --bw/--bigwig/-bw is required")
 
     if args.func == run_benchmarking and args.quant:
         missing = [flag for flag, value in (("--quant_gold_standard", args.quant_gold_standard),
