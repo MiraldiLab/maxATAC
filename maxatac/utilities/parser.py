@@ -850,7 +850,7 @@ def get_parser():
                                   dest="method",
                                   type=str,
                                   default="min-max",
-                                  choices=["min-max", "zscore", "arcsinh", "log1p", "sqrt",
+                                  choices=["min-max", "arcsinh", "log1p", "sqrt",
                                            "three_fourths", "three_eighths"],
                                   help="The method to use for normalization. min-max is the ATAC-seq input "
                                        "normalization used by maxATAC; the variance-stabilizing transforms "

@@ -27,9 +27,9 @@ wget https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit -O ~/opt/
 
 #### Installing with Conda
 
-1. Create a conda environment for maxATAC with `conda create -n maxatac python=3.9 samtools wget bedtools ucsc-bedgraphtobigwig pigz`
+1. Create a conda environment for maxATAC with `conda create -n maxatac -c bioconda python=3.9 samtools wget bedtools ucsc-bedgraphtobigwig pigz git`
 
-> If you get an error installing ucsc-bedgraphtobigwig try `conda install -c bioconda ucsc-bedgraphtobigwig`
+> Python 3.9 to 3.11 work (the tests run on 3.10 and 3.11).
 
 2. Activate the environment with `conda activate maxatac`, then install `ushuffle` from source before maxATAC-v2, because its PyPI release does not build. This needs `git` and a C compiler:
 

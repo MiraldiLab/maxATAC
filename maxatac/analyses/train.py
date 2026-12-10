@@ -64,6 +64,7 @@ def run_training(args):
                   "Restricting validation to chromosomes: \n   - " + "\n   - ".join(args.vchroms) + "\n" +
                   f"Number of batches: {args.batches} \n" +
                   f"Number of examples per batch: {args.batch_size} \n" +
+                  f"Number of examples per validation batch: {args.val_batch_size} \n" +
                   f"Proportion of examples drawn randomly: {args.rand_ratio} \n" +
                   f"Shuffle training regions amongst cell types: {args.shuffle_cell_type} \n" +
                   f"Train with the reverse complement sequence: {args.rev_comp} \n" +
@@ -162,7 +163,7 @@ def run_training(args):
                             rand_ratio=args.rand_ratio,
                             chroms=args.vchroms,
                             quant=args.quant,
-                            batch_size=args.batch_size,
+                            batch_size=args.val_batch_size,
                             shuffle_cell_type=args.shuffle_cell_type,
                             rev_comp_train=args.rev_comp,
                             chrom_sizes=args.chrom_sizes

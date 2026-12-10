@@ -123,19 +123,6 @@ def minmax_normalize_array(array: np.array, min_value: int, max_value: int, clip
     return normalized_array
 
 
-def zscore_normalize_array(array, mean, std_dev):
-    """
-    Zscore normalize the numpy array based on the genomic mean and standard deviation
-
-    :param std_dev:
-    :param mean:
-    :param array: Input array of bigwig values
-
-    :return: Zscore normalized array
-    """
-    return (array - mean) / std_dev
-
-
 def arcsinh_normalize_array(array):
     """
     Arcsinh normalize the numpy array

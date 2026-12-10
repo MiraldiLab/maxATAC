@@ -3,7 +3,6 @@
 The `normalize` function will normalize an input bigwig file based on the following approaches:
 
 * `min-max`: Find the genomic min and max values, then scale the signal so that the min becomes 0 and the max becomes 1; the output range cannot be changed. The max value can be calculated as (1) the absolute max value across the genome (traditional definition of min-max) or (2) you can set a percentile cutoff to use as the max value. Option 2 improved robustness to outlying high ATAC-seq signal and maxATAC prediction accuracy. Specifically, we use the 99th-percentile max value (calculated over the non-zero, non-blacklisted values of the chosen chromosomes) instead of the absolute max value, and, given important performance ramifications, is the default. Values above the max are greater than 1 unless `--clip` is used. This is the normalization applied to the **ATAC-seq input** by `maxatac prepare`.
-* `zscore`: Set the mean value to 0 with a standard deviation of 1.
 * Variance-stabilizing transforms, provided for preparing **quantitative ChIP-seq target tracks** for `--quant` training and benchmarking:
   * `arcsinh`: inverse hyperbolic sine, `arcsinh(x)`
   * `log1p`: natural log of one plus the value, `log(1 + x)`
@@ -33,7 +32,7 @@ The name used to build the output filename. This can be any string; `.bw` is app
 
 ### `--method`
 
-The method to use for normalization: `min-max`, `zscore`, `arcsinh`, `log1p`, `sqrt`, `three_fourths` or `three_eighths` (see above). Default: `min-max`
+The method to use for normalization: `min-max`, `arcsinh`, `log1p`, `sqrt`, `three_fourths` or `three_eighths` (see above). Default: `min-max`
 
 ### `--max_percentile`
 

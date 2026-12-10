@@ -6,7 +6,7 @@ import os
 
 from maxatac.utilities.system_tools import get_dir, Mute
 from maxatac.utilities.genome_tools import build_chrom_sizes_dict, chromosome_blacklist_mask
-from maxatac.utilities.normalization_tools import minmax_normalize_array, zscore_normalize_array, get_genomic_stats, \
+from maxatac.utilities.normalization_tools import minmax_normalize_array, get_genomic_stats, \
     arcsinh_normalize_array, log1p_normalize_array, sqrt_normalize_array, three_fourth_normalize_array, \
     three_eighths_normalize_array
 
@@ -18,7 +18,6 @@ def run_normalization(args):
     This function will normalize a bigwig array based on the desired method:
 
     -min-max
-    -zscore
     -arcsinh
 
     The code will loop through each chromosome and find the min and max values. It will then create a dataframe of
@@ -93,8 +92,8 @@ def run_normalization(args):
             if args.method == "min-max":
                 normalized_signal = minmax_normalize_array(chr_vals, min_value, max_value, clip=args.clip)
 
-            elif args.method == "zscore":
-                normalized_signal = zscore_normalize_array(chr_vals, mean=mean_value, std_dev=std_value)
+            # elif args.method == "zscore":
+            #     normalized_signal = zscore_normalize_array(chr_vals, mean=mean_value, std_dev=std_value)
 
             elif args.method == "arcsinh":
                 normalized_signal = arcsinh_normalize_array(chr_vals)

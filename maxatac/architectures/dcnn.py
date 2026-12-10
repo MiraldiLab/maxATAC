@@ -306,48 +306,9 @@ def get_dilated_cnn(
             from maxatac.utilities.losses import mse
             loss_function = mse()
 
-        elif loss == "pearsonr_mse":
-            from maxatac.utilities.losses import pearsonr_mse
-            loss_function = pearsonr_mse()
-
-        elif loss == "pearsonr_poisson":
-            from maxatac.utilities.losses import pearsonr_poisson
-            loss_function = pearsonr_poisson()
-
-        elif loss == "poisson":
-            from maxatac.utilities.losses import poisson
-            loss_function = poisson()
-
-        elif loss == "multinomialnll":
-            from maxatac.utilities.losses import multinomialnll
-            loss_function = multinomialnll()
-
-        elif loss == "multinomialnll_mse":
-            from maxatac.utilities.losses import multinomialnll_mse
-            loss_function = multinomialnll_mse()
-
-        elif loss == "multinomialnll_mse_reg":
-            from maxatac.utilities.losses import multinomialnll_mse_reg
-            loss_function = multinomialnll_mse_reg()
-
-        elif loss == "basenjipearsonr":
-            from maxatac.utilities.losses import basenjipearsonr
-            loss_function = basenjipearsonr()
-
-        elif loss == "r2":
-            from maxatac.utilities.losses import r2
-            loss_function = r2()
-        elif loss == "multinomialnll_mse_bpnet":
-            from maxatac.utilities.losses import multinomialnll_mse_bpnet
-            loss_function = multinomialnll_mse_bpnet()
-
         elif loss == "poissonnll":
             from maxatac.utilities.losses import poissonnll
             loss_function = poissonnll()
-
-        elif loss == "kl_divergence":
-            from maxatac.utilities.losses import kl_divergence
-            loss_function = kl_divergence()
 
         elif loss == "cauchy_lf":
             from maxatac.utilities.losses import cauchy_lf

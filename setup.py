@@ -106,10 +106,6 @@ setup(
         "tqdm",
         "ushuffle"
     ],
-    extras_require={
-        # Only the multinomialnll* losses need it
-        "multinomial": ["tensorflow-probability>=0.22,<0.24"],
-    },
     zip_safe=False,
     scripts=["maxatac/bin/maxatac"],
     classifiers=[]

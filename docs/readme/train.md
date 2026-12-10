@@ -114,15 +114,9 @@ The logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info
 
 ### `--loss`
 
-The loss function. Binary models only support `cross_entropy`. Quantitative models accept one of: `mse`, `pearsonr_mse`, `pearsonr_poisson`, `poisson`, `multinomialnll`, `multinomialnll_mse`, `multinomialnll_mse_reg`, `basenjipearsonr`, `r2`, `multinomialnll_mse_bpnet`, `poissonnll`, `kl_divergence`, `cauchy_lf` (see `maxatac/utilities/losses.py`). Default: `cross_entropy` for binary models, `poissonnll` for `--quant` models. A quantitative loss without `--quant` (or vice versa) is rejected and will cause an error.
+The loss function. Binary models only support `cross_entropy`. Quantitative models accept one of: `mse`, `poissonnll`, `cauchy_lf` (see `maxatac/utilities/losses.py`). Default: `cross_entropy` for binary models, `poissonnll` for `--quant` models. A quantitative loss without `--quant` (or vice versa) is rejected and will cause an error.
 
 > Note: only the `mse` and `poissonnll` losses have been extensively tested for the maxATAC-v2 publication.
-
-The four `multinomialnll*` losses also need TensorFlow Probability, which is not installed by default:
-
-```bash
-pip install "tensorflow-probability>=0.22,<0.24"
-```
 
 ### `--max_queue_size`
 
