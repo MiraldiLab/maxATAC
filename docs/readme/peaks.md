@@ -21,7 +21,7 @@ maxatac peaks -i GM12878_CTCF.bw -o ./peaks -bin 32 -cutoff_file CTCF_cross_cell
 
 | Filename                                                          | Description                                                                                 |
 |-------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
-| `<prefix>_<bin_size>bp.bed` | bins with a max score ≥ the threshold, merged into intervals. Column 4 holds the max score of the merged bins. |
+| `<prefix>_<bin_size>bp.bed` | The bins with a max score ≥ the threshold, merged into intervals. Column 4 holds the max score of the merged bins. |
 
 ## Required Arguments
 
