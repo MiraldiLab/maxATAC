@@ -42,7 +42,7 @@ def run_prepare(args):
                   f"Limiting to chromosomes: {args.chromosomes} \n" + 
                   f"Input chromosome sizes file: {args.chrom_sizes} \n" +
                   f"Tn5 cut sites will be slopped {args.slop} bps on each side \n" +
-                  f"Input blacklist file: {args.blacklist_bw} \n" +
+                  f"Input blacklist file: {args.blacklist} \n" +
                   f"Output filename: {args.name} \n" +
                   f"Output directory: {args.output_dir} \n" +
                   f"Using a millions factor of: {args.rpm_factor} \n" +
