@@ -78,17 +78,17 @@ The path to a BED file that contains genomic regions on which TF predictions sho
 
 ### `-bl, --blacklist`
 
-The path to a BED file of regions to exclude from prediction. Default: `maxATAC blacklist BED file`.
+The path to a BED file of regions to exclude from prediction. Default: `maxATAC blacklist BED file`
 
 ### `-c, -chroms, --chromosomes`
 
-The chromosomes on which predictions should be made. Default: `human autosomal chromosomes 1-22`.
+The chromosomes on which predictions should be made. Default: `human autosomal chromosomes 1-22`
 
 > Note: maxATAC models do not currently consider chromosomes X or Y. You should not make predictions on chrX or chrY unless your bigWig file contains these chromosomes. 
 
 ### `-cs, --chrom_sizes, -chrom_sizes, --chromosome_sizes`
 
-The path to the chromosome sizes file for the reference genome used during alignment. his is used to generate the bigWig signal tracks. Default: `hg38.chrom.sizes`.
+The path to the chromosome sizes file for the reference genome used during alignment. his is used to generate the bigWig signal tracks. Default: `hg38.chrom.sizes`
 
 ### `-cutoff_file, --cutoff_file`
 
@@ -162,7 +162,7 @@ A flag that determines whether peak calling should be skipped at the end of pred
 The step size to use for building the prediction intervals. Overlapping prediction bins will be averaged together. Default: `INPUT_LENGTH/4` = 256bp
 
 > `INPUT_LENGTH` is the maxATAC model input size of 1,024bp.
-> 
+
 ### `--threads`
 
 The maximum number of chromosomes on which predictions should be generated in parallel. Default: `24`
