@@ -1342,13 +1342,7 @@ def get_parser():
                                 type=str,
                                 help="The blacklisted regions to exclude in bed format."
                                 )
-
-    prepare_parser.add_argument("--blacklist_bw",
-                                dest="blacklist_bw",
-                                type=str,
-                                help="The blacklisted regions to exclude in bigwig format."
-                                )
-
+  
     prepare_parser.add_argument("-c", "-chroms", "--chromosomes",
                                 dest="chromosomes",
                                 type=str,
