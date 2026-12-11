@@ -4,7 +4,7 @@ The `average` function will average multiple bigWig files into a single bigWig f
 
 ## Example
 
-Example command using only required flags:
+Example command using required flags:
 
 ```bash
 maxatac average -i *.bw -n IMR-90
@@ -34,7 +34,7 @@ Note: this argument MUST be specified in conjunction with `--genome` and `--chro
 
 ### `-cs`, `--chrom_sizes`, `--chromosome_sizes`
 
-The chromosome sizes file for the reference genome used during alignment. Default: hg38.chrom.sizes 
+The chromosome sizes file for the reference genome used during alignment. Default: `hg38.chrom.sizes` 
 
 > Note: this argument MUST be specified in conjunction with `--genome` and `--chromosomes` if the input file was aligned to a genome build other than hg38.
 
@@ -49,4 +49,4 @@ The number of zoom levels that should be computed for the averaged bigWig file. 
 
 ### `-o`, `--output`, `--output_dir`
 
-The path to the output directory. Default: the current working directory
+The path to the output directory. Default: `the current working directory`
