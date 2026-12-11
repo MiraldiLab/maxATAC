@@ -39,7 +39,7 @@ The output filename prefix to use (without extension). Example: `GM12878_CTCF`
 
 ### `-s, --signal, -i`
 
-The ATAC-seq signal bigWig track that will be used to make predictions of TF binding. This should be the `*_minmax01.bw` output of [`maxatac prepare`](./prepare.md) or the output of [`maxatac normalize`](./normalize.md).
+The path to the ATAC-seq signal bigWig track that will be used to make predictions of TF binding. This should be the `*_minmax01.bw` output of [`maxatac prepare`](./prepare.md) or the output of [`maxatac normalize`](./normalize.md).
 
 ### `-tf, --tf_name` or `-m, --model`
 
