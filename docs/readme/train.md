@@ -106,7 +106,7 @@ The number of epochs for which the model should be trained. Default: `100`
 
 ### `--genome`
 
-The genome build specified for this task (i.e. hg38). Used to resolve the default `--sequence`, `--blacklist` and `--chrom_sizes` arguments. Default: `hg38`
+The genome build specified for this task (i.e. hg38). It is used to resolve the default `--sequence`, `--blacklist`, and `--chrom_sizes` arguments, which are looked up in `~/opt/maxatac/data/<genome>/` (see [`maxatac data`](./data.md)). It can be given before or after the subcommand. Only hg38 has been tested extensively. Default: `hg38`
 
 ### `--loglevel`
 
