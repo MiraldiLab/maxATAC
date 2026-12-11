@@ -17,8 +17,12 @@ def run_normalization(args):
     
     This function will normalize a bigwig array based on the desired method:
 
-    -min-max
-    -arcsinh
+    - min-max
+    - arcsinh
+    - log1p
+    - sqrt
+    - three_fourths
+    - three_eighths
 
     The code will loop through each chromosome and find the min and max values. It will then create a dataframe of
     the values per chromosome. It will then scale all other values.
