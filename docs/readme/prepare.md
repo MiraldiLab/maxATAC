@@ -28,7 +28,7 @@ For an example bulk ATAC-seq input file with the output filename `-prefix GM1287
 | GM12878_bulk_final.bam.bai                                       | The index file corresponding to the generated BAM file (with suffix `*final.bam`).          |
 | GM12878_bulk_IS_slop20_RP20M_minmax01_chromosome_min_max.txt | The minimum and maximum values per chromosome.                                      |
 | GM12878_bulk_IS_slop20_RP20M_minmax01_genome_stats.txt       | The minimum, maximum, median, and other statistics on the input file.                                 |
-| GM12878_bulk_IS_slop20_RP20M_minmax01.bw                     | The output file that is to be used for prediction. This file has been min-max normalized.   |
+| GM12878_bulk_IS_slop20_RP20M_minmax01.bw                     | The output file that is to be used for training/prediction. This file has been min-max normalized.   |
 | GM12878_bulk_IS_slop20_RP20M.bw                              | The read-depth normalized signal track.                                                    |
 | GM12878_bulk_IS_slop20.bed.gz                                | The compressed BED file of individual cut sites that have been corrected for the Tn5 shift *and* extended by 20bp on both sides. |
 | GM12878_bulk_IS.bed.gz                                | The compressed BED file of individual cut sites that have been corrected for the Tn5 shift. |
