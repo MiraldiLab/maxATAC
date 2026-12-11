@@ -34,7 +34,7 @@ The output filename prefix to use. The extension `.bw` will be added to the file
 
 ### `-c`, `--chroms`, `--chromosomes`
 
-The chromosomes that will be averaged together and written to output. Only the chromosomes in this list will be written to the output file. The current default list of chromosomes are restricted to the human autosomal chromosomes:
+The chromosomes that will be averaged together. Only the chromosomes in this list will be written to the output file. The current default list of chromosomes are restricted to the human autosomal chromosomes:
 
 ```bash
 chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22
