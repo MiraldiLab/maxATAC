@@ -98,14 +98,6 @@ The path to the threshold calibration table, which maps each target metric value
   > Note: the table must be in the format specified by `--model_version`.
 * With `--model` and no `--cutoff_file`, peak calling is skipped and only the bigWig file is written.
 
-### `-cutoff_value, --cutoff_value`
-
-The cutoff value for the cutoff type provided; precision, recall, and F1-scores range 0-1. Example: `.7`. 
-
-> Note: this argument is optional for `F1`, where omitting it selects the threshold with the highest F1.
-
-> Among the calibration rows whose *achieved* value is at least the requested value, the one closest to it is used (ties go to the higher F1-score); if no row reaches it, `maxatac predict` stops with an error. See the [`--model_version`](#--model_version) argument for details on how a v1 calibration table is read.
-
 ### `-cutoff_type, --cutoff_type`
 
 The metric whose calibration grid is used to pick the threshold. Default: `F1`
@@ -114,6 +106,14 @@ The metric whose calibration grid is used to pick the threshold. Default: `F1`
   > Note: `Peak_Recall` needs a table written by a version of `maxatac threshold` version that includes it.
 
 * For v1 models (specified with `--model_version v1`) , the choices are `Precision`, `Recall`, `F1` and `log2FC` (log2 of precision over random precision). 
+
+### `-cutoff_value, --cutoff_value`
+
+The cutoff value for the cutoff type provided; precision, recall, and F1-scores range 0-1. Example: `.7`. 
+
+> Note: this argument is optional for `F1`, where omitting it selects the threshold with the highest F1.
+
+> Among the calibration rows whose *achieved* value is at least the requested value, the one closest to it is used (ties go to the higher F1-score); if no row reaches it, `maxatac predict` stops with an error. See the [`--model_version`](#--model_version) argument for details on how a v1 calibration table is read.
 
 ### `--genome`
 
