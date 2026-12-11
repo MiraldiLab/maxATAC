@@ -50,7 +50,7 @@ The number of decimals to round to when `--quant` is set. Default: `2`
 
 ### `--genome`
 
-The genome build that was used for the prediction file. It is used to resolve the default `--chrom_sizes`, which are looked up in `~/opt/maxatac/data/<genome>/` (see [`maxatac data`](./data.md)). It can be given before or after the subcommand. Only hg38 has been tested extensively. Default: `hg38`
+The genome build used for the input file. It is used to resolve the default `--chrom_sizes`, which are looked up in `~/opt/maxatac/data/<genome>/` (see [`maxatac data`](./data.md)). It can be given before or after the subcommand. Only hg38 has been tested extensively. Default: `hg38`
 
 ### `--loglevel`
 
