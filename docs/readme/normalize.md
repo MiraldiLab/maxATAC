@@ -22,6 +22,15 @@ In every method, blacklisted regions are set to 0 in the output.
 maxatac normalize -i GM12878_RP20M.bw -n GM12878_minmax -o ./test --method min-max --max_percentile 99
 ```
 
+### Outputs
+
+| Filename                                                          | Description                                                                                 |
+|-------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
+| `*_chromosome_min_max.txt` | The minimum and maximum values per chromosome.                                      |
+| `*_genome_stats.txt`      | The minimum, maximum, median, and other statistics of the input file.               |
+| `*_minmax01.bw`            | The output file that is to be used for training/prediction. This file has been min-max normalized.   |
+| `*_RP20M.bw`               | The read-depth normalized signal track.                                                    |
+
 ## Required Arguments
 
 ### `-i`, `--signal`
