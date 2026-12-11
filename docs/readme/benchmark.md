@@ -1,17 +1,9 @@
 # Benchmark
 
-The `benchmark` function compares a prediction bigwig against a gold standard at a chosen resolution (e.g., 200 bp bins). It has two modes:
+The `benchmark` function compares a prediction bigWig file against a gold standard at a chosen resolution (e.g., 200bp bins). It has two modes:
 
 * **Binary benchmark (default):** precision-recall analysis (AUPRC) of the prediction against a **binary** gold standard (1 = TF bound, 0 = unbound). This works for both binary and quantitative predictions, since only the ranking of the prediction scores matters.
-* **Quantitative benchmark (`--quant`):** regression metrics of the prediction against a **quantitative** gold standard (e.g. ChIP-seq signal on the same scale as the model's training targets): mean absolute error (MAE), `R2_pred`, Pearson and Spearman correlation, plus an observed-vs-predicted scatter plot.
-
-`R2_pred` is computed relative to a null model rather than the mean of the gold standard:
-
-```
-R2_pred = 1 - SSE(prediction vs. quant gold standard) / SSE(null model vs. quant gold standard)
-```
-
-where the null model (`--quant_gs_null`) is typically the average of the quantitative gold standard tracks across all cell types for the TF, built with [`maxatac average --quant`](./average.md).
+* **Quantitative benchmark (`--quant`):** regression metrics of the prediction against a **quantitative** gold standard (e.g. ChIP-seq signal on the same scale as the model's training targets). These include Mean Absolute Error (MAE) and Pearson and Spearman correlations, plus an observed-vs-predicted scatter plot.
 
 ## Examples
 
@@ -40,48 +32,54 @@ Binary benchmark, per chromosome:
 
 | Filename                                | Description                                                                                                                   |
 |-----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
-| `<prefix>_<chr>_<bin_size>bp_PRC.tsv`   | Precision, recall and threshold for every point on the PR curve, with `AUPRC`, `Total_GoldStandard_Bins`, `Random_AUPRC`, `log2FC_AUPRC_Random_AUPRC` and `Precision_at_10_Percent_Recall` |
-| `<prefix>_<chr>_<bin_size>bp_PRC.png`   | PR curve (only with `--plot`)                                                                                                 |
+| `<prefix>_<chr>_<bin_size>bp_PRC.tsv`   | The precision, recall, and threshold for every point on the PR curve, with `AUPRC`, `Total_GoldStandard_Bins`, `Random_AUPRC`, `log2FC_AUPRC_Random_AUPRC`, and `Precision_at_10_Percent_Recall` columns |
+| `<prefix>_<chr>_<bin_size>bp_PRC.png`   | The PR curve (only provided when `--plot` is specified)                                                                                                 |
 | `<prefix>_<chr>_<bin_size>bp_random_UCPeR.tsv`| Only with `--random`, in place of the files above: `Random_AUPRC` and `Random_Precision_at_10_Percent_Recall` |
 
-With `--peak_based`, `_PRC.tsv` also has `Total_GoldStandard_Peaks`, `Random_Precision_at_10_Percent_Recall` and `log2FC_Precision_at_10_Percent_Recall_Random`. `AUPRC` and `Random_AUPRC` then hold the peak-based area (AUP-UCPeR, area under precision vs. unique-peak recall) and its expected value for a random ranking.
+> With `--peak_based`, `_PRC.tsv` also has the `Total_GoldStandard_Peaks`, `Random_Precision_at_10_Percent_Recall`, and `log2FC_Precision_at_10_Percent_Recall_Random` columns. The `AUPRC` and `Random_AUPRC` columns then hold the peak-based area (AUPUCPR, Area Under Precision vs. Unique-Peak Recall) and its expected value for a random ranking.
 
 Quantitative benchmark, per chromosome:
 
 | Filename                                                   | Description                                                                                  |
 |------------------------------------------------------------|----------------------------------------------------------------------------------------------|
-| `<prefix>_<chr>_<bin_size>_r2_pearson_spearman.tsv`        | `MAE`, `R2_pred`, `pearson`, `pearson_pval`, `spearman`, `spearman_pval`                     |
-| `<prefix>_<chr>_<bin_size>_r2_pearson_spearman_scatterPlot.png` | Observed (x) vs. predicted (y) scatter plot with the best-fit line through the origin     |
-| `<prefix>_<chr>_<bin_size>_r2_pearson_spearman_scatterPlot_df.tsv` | Per-bin table (`chrom`, `start`, `end`, `y_pred`, `y_obs`) behind the scatter plot      |
-| `<prefix>_<chr>_<bin_size>_R2_yisx_Slope_df.tsv`           | Slope of the best-fit line and its R² against the identity line `y = x`                       |
+| `<prefix>_<chr>_<bin_size>_r2_pearson_spearman.tsv`        | The table containing `MAE`, `R2_pred`, `pearson`, `pearson_pval`, `spearman`, and `spearman_pval` metrics                    |
+| `<prefix>_<chr>_<bin_size>_r2_pearson_spearman_scatterPlot.png` | The observed (x) vs. predicted (y) scatterplot with a best-fit line through the origin     |
+| `<prefix>_<chr>_<bin_size>_r2_pearson_spearman_scatterPlot_df.tsv` | The per-bin table (`chrom`, `start`, `end`, `y_pred`, `y_obs`) used to generate the scatterplot      |
+| `<prefix>_<chr>_<bin_size>_R2_yisx_Slope_df.tsv`           | The table containing the slope of the best-fit line and its R² against the identity line `y = x`                       |
 
 ## Required Arguments
 
 ### `--bw, --bigwig, -bw`
 
-The prediction to benchmark, as a bigwig signal track. Any bigwig signal track can be compared against a gold standard this way, not only maxATAC predictions. Not needed with `--random`.
+The path to the prediction bigwig signal track file. *Any* bigWig signal track can be compared against a gold standard this way, not only maxATAC predictions. A bigWig file is not needed if the `--random` argument is specified.
 
 ### `--gold_standard`
 
-The input gold standard bigwig file. This needs to be a binary signal track that has 1 corresponding to TFBS (e.g., from ChIP-seq peaks) and 0 in positions with no TFBS. It is required in both modes; with `--quant` it only supplies the chromosome lengths.
+The path to the input gold standard bigWig file. This should be a binary signal track where:
+* 1 corresponds to regions with TFBS (e.g., from ChIP-seq peaks)
+* 0 corresponds to regions with *no* TFBS.
+
+This option is required in both modes. If the `--quant` option is specified, it only supplies the chromosome lengths.
 
 ### `-n, --name, --prefix`
 
-The output filename prefix to use.
+The output filename prefix to use (without extension). 
 
-## Quantitative benchmark arguments
+## Quantitative Benchmark Arguments
 
 ### `--quant`
 
-Run the quantitative benchmark (MAE, `R2_pred`, Pearson, Spearman, scatter plot) instead of the precision-recall analysis. Requires `--quant_gold_standard` and `--quant_gs_null`.
+A flag to specify that quantitative benchmarking should be done, generating quantitative metrics (MAE, `R2_pred`, Pearson, Spearman, scatterplot) instead of precision-recall analysis. 
+
+> Note: this option requires the `--quant_gold_standard` and `--quant_gs_null` arguments to be specified.
 
 ### `--quant_gold_standard`
 
-The quantitative gold standard bigwig (e.g. ChIP-seq signal). It must be on the same scale as the model's training targets (see [Quantitative vs. binary targets](./train.md#quantitative-vs-binary-targets)).
+The path to the quantitative gold standard bigWig file (e.g. ChIP-seq signal). It must be on the same scale as the model's training targets (see: [Quantitative vs. binary targets](./train.md#quantitative-vs-binary-targets)).
 
 ### `--quant_gs_null`
 
-The null-model bigwig for `R2_pred`, typically the average of the quantitative gold standard tracks across all cell types for the TF:
+The path to the null model bigWig file for `R2_pred`, typically the average of the quantitative gold standard tracks across all training cell types for the TF:
 
 ```bash
 maxatac average --quant -i CTCF_*_signal.bw -n CTCF_signal_all_celltypes_avg
@@ -89,69 +87,84 @@ maxatac average --quant -i CTCF_*_signal.bw -n CTCF_signal_all_celltypes_avg
 
 ## Optional Arguments
 
-### `--chromosomes`
-
-The chromosomes to benchmark the predictions for. Default: `chr1 chr8`, the held-out test chromosomes.
-
-### `--bin_size`
-
-The size of the bin to use for aggregating the single base-pair predictions. Default: `200` is the size used by the [ENCODE-DREAM in vivo TFBS Prediction Challenge](https://www.synapse.org/#!Synapse:syn6131484/wiki/402026). For quantitative benchmarks `32` (the model resolution) is a natural choice.
-
 ### `--agg`
 
-The method used to aggregate the single base-pair values into bins, applied to the prediction and the gold standard(s). Options: `max`, `mean`, `min`, `sum`. Default: `max`, which is the binary default; `mean` is usually more appropriate for quantitative tracks.
+The method used to aggregate the single base-pair values into bins, applied to both the prediction and the gold standard(s). Options: `max`, `mean`, `min`, or `sum`. Default: `max` (the binary default)
 
-In the binary benchmark, a gold-standard bin is positive if its `max`, `mean` or `min` value is greater than 0. With `sum`, the label is set by `--agg_threshold`, and the binned prediction is also divided by the bin size (except when two predictions are combined with `rank_max`).
+> `mean` is usually more appropriate for quantitative tracks.
 
-See the [pyBigWig documentation](https://github.com/deeptools/pyBigWig#compute-summary-information-on-a-range) for more details.
+In the binary benchmark, a gold-standard bin is positive if its `max`, `mean`, or `min` value is greater than 0. With `sum`, the label is set by `--agg_threshold`, and the binned prediction is also divided by the bin size (except when two predictions are combined with `rank_max`).
+
+> See the [pyBigWig documentation](https://github.com/deeptools/pyBigWig#compute-summary-information-on-a-range) for more details.
 
 ### `--agg_threshold`
 
-Binary benchmark only. When `--agg sum` is selected, the summed gold standard value is divided by the bin size and then converted to a binary label. Bins with values greater than or equal to this threshold become `1.0`; all others become `0.0`. Default: `0.5`.
+The threshold for bin values to be set to `1.0` when  `--agg sum` is selected; all other bin values become `0.0`. It is available only for the binary benchmark. Default: `0.5`.
 
-### `--round_predictions`
-
-Binary benchmark only. Round the binned prediction values to this number of decimal places. Default: `9`.
-
-### `--peak_based`
-
-Binary benchmark only. Compute the precision-recall curve on gold-standard *peak membership* (a peak counts as recovered once any of its bins is predicted at or above the threshold) instead of per bin. A peak is a run of consecutive positive bins; each negative bin counts on its own. Adds columns to the results (see [Outputs](#outputs)). Default: `False`
-
-### `--random`
-
-Only compute the random baselines of the peak-based benchmark, from the gold standard, bin size and blacklist/whitelist. The prediction is not read. Requires `--peak_based` and cannot be combined with `--quant`. Default: `False`
-
-### `--plot`
-
-Binary benchmark only. Write the PR curve as a PNG next to the results TSV. The quantitative benchmark always writes a scatter plot. Default: `False`
+> The summed gold standard value is divided by the bin size and then converted to a binary label.
 
 ### `--alternative_prediction`
 
-An optional second prediction bigwig to benchmark together with the primary prediction. Before metrics are computed, the binned values of both files are combined per bin (see `--prediction_combine_operation`). If only one file provides a value for a bin, that value is used. Works in both modes.
+The path to an optional second prediction bigWig file to benchmark together with the primary prediction. This option works in both modes.
 
-### `--prediction_combine_operation`
+> Before metrics are computed, the binned values of both files are combined per bin (see `--prediction_combine_operation`). If only one file provides a value for a bin, that value is used. 
 
-How to combine `--bw` and `--alternative_prediction`: `mean`, `max` or `rank_max`. Default: `mean`
+### `--bin_size`
 
-* `mean`, `max`: combine the values of bins where both files provide one.
-* `rank_max` (binary benchmark only): convert each track to percentile ranks over all bins of the chromosome (zero and missing bins get 0), then take the higher of the two. Use it when the tracks are on different scales. The thresholds in the results are then percentiles.
+The size of the bin to use for aggregating the single base-pair predictions. Default: `200` (the size used by the [ENCODE-DREAM in vivo TFBS Prediction Challenge](https://www.synapse.org/#!Synapse:syn6131484/wiki/402026)). 
 
-### `-o, --output_directory`
-
-The output directory to write the results to. Default: `./benchmarking_results`
+> For quantitative benchmarking, `32` (the model resolution) is a natural choice.
 
 ### `--blacklist_bw`
 
-The path to the blacklist bigwig signal track of regions that should be excluded. Default: the maxATAC blacklist bigwig for hg38, which contains regions that are specific to ATAC-seq.
+The path to the blacklist bigWig signal track of regions that should be excluded. Default: `maxATAC hg38 blacklist bigWig file` (which contains regions that are specific to ATAC-seq)
 
-### `--whitelist_bw`
+### `--chromosomes`
 
-The path to a whitelist bigwig signal track of regions that should be included. When provided, benchmarking is restricted to bins that overlap the whitelist track (in addition to blacklist exclusion).
+The chromosomes on which predictions should be benchmarked. Default: `chr1 chr8` (the held-out test chromosomes)
 
 ### `--genome`
 
-The reference genome build. It is used to resolve the default `--blacklist_bw`, which are looked up in `~/opt/maxatac/data/<genome>/` (see [`maxatac data`](./data.md)). It can be given before or after the subcommand. Only hg38 has been tested extensively. Default: `hg38`
+The genome build used for the input file. It is used to resolve the default `--blacklist_bw`, which is looked up in `~/opt/maxatac/data/<genome>/` (see [`maxatac data`](./data.md)). It can be given before or after the subcommand. Only hg38 has been tested extensively. Default: `hg38`
 
 ### `--loglevel`
 
-Logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info`.
+The logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info`.
+
+### `-o, --output_directory`
+
+The path to the output directory. Default: `./benchmarking_results` (which is created in the current working directory)
+
+### `--peak_based`
+
+This flag specifies that a precision-recall curve should be computed using gold-standard *peak membership* (a peak counts as recovered once any of its bins is predicted at or above the threshold) instead of per bin. A "peak" is a run of consecutive positive bins; each negative bin counts on its own. It is only available for binary benchmarking. Default: `False`
+
+> Note: this option adds columns to the results (see [Outputs](#outputs)). 
+
+### `--plot`
+
+This flag specifies whether the PR curve should be plotted, thus generating a PNG file in addition to the TSV file of results. It is available only for binary benchmarking, as the quantitative benchmark always writes a scatter plot. Default: `False`
+
+### `--prediction_combine_operation`
+
+A flag that specifies how `--bw` and `--alternative_prediction` should be combined. Options are: `mean`, `max`, or `rank_max`. Default: `mean`
+
+* `mean`, `max`: combine the values of bins where both files provide one.
+* `rank_max` (binary benchmark only): convert each track to percentile ranks over all bins of the chromosome (zero and missing bins get 0), then take the higher of the two.
+ > Use `rank_max` when the tracks are on different scales. The thresholds in the results then represent percentiles.
+
+### `--random`
+
+This flag specifies that only the random baselines of the peak-based benchmark should be computed from the gold standard, bin size, and blacklist/whitelist files. Thus, the prediction is not read. Default: `False`
+
+> Note: this option must be specified with `--peak_based` and cannot be combined with `--quant`. 
+
+### `--round_predictions`
+
+The number of decimal places to which the binned prediction values should be rounded. This option is only available for binary benchmarking. Default: `9`
+
+### `--whitelist_bw`
+
+The path to a whitelist bigWig signal track of regions that should be included. 
+
+> Note: when this option is specified, benchmarking is restricted to bins that overlap the whitelist track *and* that exclude the regions specified in the blacklist track.
