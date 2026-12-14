@@ -1185,7 +1185,7 @@ def get_parser():
                               type=str,
                               nargs="+",
                               default=AUTOSOMAL_CHRS,
-                              help="The chromosomes on which peaks should be called. Peak calling occurs over 
+                              help="The chromosomes on which peaks should be called. Peak calling occurs over "
                                    "the whole length of each specified chromosome. Default: human autosomal chromosomes chr1-22"
                               )
 
