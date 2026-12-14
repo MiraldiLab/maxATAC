@@ -55,7 +55,7 @@ The path to the prediction bigwig signal track file. *Any* bigWig signal track c
 
 ### `--gold_standard`
 
-The path to the input gold standard bigWig file. This should be a binary signal track where:
+The path to the gold standard bigWig file. This should be a binary signal track where:
 * 1 corresponds to regions with TFBS (e.g., from ChIP-seq peaks)
 * 0 corresponds to regions with *no* TFBS.
 
@@ -69,7 +69,7 @@ The output filename prefix to use (without extension).
 
 ### `--quant`
 
-A flag to specify that quantitative benchmarking should be done, generating quantitative metrics (MAE, `R2_pred`, Pearson, Spearman, scatterplot) instead of precision-recall analysis. 
+A flag to specify that quantitative benchmarking should be done, generating quantitative metrics (MAE, R2_pred, Pearson, Spearman, scatterplot) instead of precision-recall analysis. Default: `False`
 
 > Note: this option requires the `--quant_gold_standard` and `--quant_gs_null` arguments to be specified.
 
@@ -105,7 +105,7 @@ The threshold for bin values to be set to `1.0` when  `--agg sum` is selected; a
 
 ### `--alternative_prediction`
 
-The path to an optional second prediction bigWig file to benchmark together with the primary prediction. This option works in both modes.
+The path to an optional second prediction bigWig file to benchmark together with the primary prediction. This option works in both modes. Default: `none`
 
 > Before metrics are computed, the binned values of both files are combined per bin (see `--prediction_combine_operation`). If only one file provides a value for a bin, that value is used. 
 
@@ -119,7 +119,7 @@ The size of the bin to use for aggregating the single base-pair predictions. Def
 
 The path to the blacklist bigWig signal track of regions that should be excluded. Default: `maxATAC hg38 blacklist bigWig file` (which contains regions that are specific to ATAC-seq)
 
-### `--chromosomes`
+### `-c, --chroms, --chromosomes`
 
 The chromosomes on which predictions should be benchmarked. Default: `chr1 chr8` (the held-out test chromosomes)
 
@@ -143,7 +143,7 @@ This flag specifies that a precision-recall curve should be computed using gold-
 
 ### `--plot`
 
-This flag specifies whether the PR curve should be plotted, thus generating a PNG file in addition to the TSV file of results. It is available only for binary benchmarking, as the quantitative benchmark always writes a scatter plot. Default: `False`
+This flag specifies whether the PR curve should be plotted, thus generating a PNG file in addition to the TSV file of results. It is available only for binary benchmarking, as the quantitative benchmark always creates a scatterplot. Default: `False`
 
 ### `--prediction_combine_operation`
 
@@ -165,6 +165,6 @@ The number of decimal places to which the binned prediction values should be rou
 
 ### `--whitelist_bw`
 
-The path to a whitelist bigWig signal track of regions that should be included. 
+The path to a whitelist bigWig signal track of regions that should be included. Default: `none`
 
 > Note: when this option is specified, benchmarking is restricted to bins that overlap the whitelist track *and* that exclude the regions specified in the blacklist track.
