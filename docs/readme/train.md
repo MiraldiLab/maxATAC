@@ -86,7 +86,7 @@ The number of examples to use per training batch. Default: `1000`
 
 ### `--blacklist`
 
-The BED file of regions that should be excluded from the training/validation ROI pools. Default: maxATAC-defined blacklist for `--genome`.
+The BED file of regions that should be excluded from the training/validation ROI pools. Default: `maxATAC hg38 blacklist BED file`.
 
 ### `--chroms`
 
@@ -94,7 +94,7 @@ The list of chromosomes that should be used, which includes the training and val
 
 ### `--chrom_sizes`
 
-The path to a chromosome sizes file matching the specified genome build. Default: chromosome sizes for `--genome`.
+The path to a chromosome sizes file matching the specified genome build. Default: `hg38.chrom.sizes`.
 
 ### `--dense`
 
@@ -140,13 +140,13 @@ The activation function of the output layer (any Keras activation name). Default
 
 The prefix used to build the output filenames (model `.h5` files, logs, and plots). Default: `maxatac_model`
 
-### `--quant`
-
-A flag to specify quantitative model training (see [Quantitative vs. binary targets](#quantitative-vs-binary-targets)). Without this flag, a binary model is trained. Default: `False`
-
 ### `--plot`
 
 A flag to specify whether the model structure and training history should be plotted. Default: `True`
+
+### `--quant`
+
+A flag to specify quantitative model training (see [Quantitative vs. binary targets](#quantitative-vs-binary-targets)). Without this flag, a binary model is trained. Default: `False`
 
 ### `--rand_ratio`
 
@@ -166,7 +166,7 @@ The seed to use for the model to ensure reproducibility. Default: `random.randin
 
 ### `--sequence`
 
-The path to the 2bit DNA sequence for the genome build of interest. Default: the `.2bit` file for `--genome` installed by `maxatac data`.
+The path to the 2bit DNA sequence for the genome build of interest. Default: `hg38.2bit` 
 
 ### `--shuffle_cell_type`
 
@@ -182,11 +182,11 @@ The number of threads used for training. Default: the available CPU count
 
 ### `--train_roi`
 
-The path to a BED file that defines the training ROIs. Setting this option means that regions will be randomly selected from this file for training instead of using the metadata file (specified by `--meta_file`) to build the training data pool.
+The path to a BED file that defines the training ROIs. Setting this option means that regions will be randomly selected from this file for training instead of using the metadata file (specified by `--meta_file`) to build the training data pool. Default: `none`
 
 ### `--validate_roi`
 
-The path to a BED file that defines the validation ROIs. Setting this option means that regions will be randomly selected from this file for validation instead of using the metadata file (specified by `--meta_file`) to build the validation data pool.
+The path to a BED file that defines the validation ROIs. Setting this option means that regions will be randomly selected from this file for validation instead of using the metadata file (specified by `--meta_file`) to build the validation data pool. Default: `none`
 
 ### `--val_batch_size`
 
