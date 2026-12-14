@@ -171,4 +171,4 @@ The maximum number of chromosomes on which predictions should be generated in pa
 
 ### `-w, --windows`
 
-The windows to use for prediction. These windows must be 1,024bp wide and have a consistent step size, as they replace windows generated *de novo* by `predict`.
+The windows to use for prediction. These windows must be 1,024bp wide and have a consistent step size, as they replace windows generated *de novo* by `predict`. Default: `None`
