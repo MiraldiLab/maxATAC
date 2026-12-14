@@ -45,7 +45,7 @@ The prefix string used to build the output filename. This can be any string.
 
 ### `--blacklist_bw`
 
-The path to the blacklist bigWig file. This file is used to remove all regions that are considered to have high technical noise. Default: `maxATAC blacklist bigWig file`.
+The path to the blacklist bigWig file. This file is used to remove all regions that are considered to have high technical noise. Default: `maxATAC hg38 blacklist bigWig file`.
 
 ### `-c`, `--chroms`, `--chromosomes`
 
@@ -103,4 +103,4 @@ The minimum integer value for `min-max` normalization. Default: `0`
 
 ### `-o`, `--output`, `--output_dir`
 
-The path to the output directory. Default: `./normalize` (which is created in the current working directory)
+The path to the output directory. Default: `the current working directory`
