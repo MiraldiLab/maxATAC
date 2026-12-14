@@ -976,7 +976,7 @@ def get_parser():
                                   dest="random",
                                   action='store_true',
                                   default=False,
-                                  help="Compute only the random baselines, random AUPUCPR, and random P@10%UCPR from the gold standard, "
+                                  help="Compute only the random baselines, random AUPUCPR, and random P@10%%UCPR from the gold standard, "
                                        "bin size, and blacklist/whitelist files? The prediction is not read, so --bw is optional. Writes "
                                        "<prefix>_<chromosome>_<bin_size>bp_random_UCPeR.tsv instead of the PRC file. "
                                        "This option must be specified with --peak_based and cannot be combined with --quant. "
