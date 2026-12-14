@@ -155,7 +155,7 @@ The path to the 2bit DNA sequence for the genome of interest.  Default: `hg38.2b
 
 ### `-skip_call_peaks, --skip_call_peaks`
 
-A flag that determines whether peak calling should be skipped at the end of prediction, even when a calibration table is available.
+A flag that determines whether peak calling should be skipped at the end of prediction, even when a calibration table is available. Default: `False`
 
 ### `--step_size`
 
