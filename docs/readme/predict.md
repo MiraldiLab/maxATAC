@@ -70,7 +70,7 @@ The number of prediction regions per batch. Default: `10000`
 
 ### `--bed, --peaks, --regions, --roi, -roi`
 
-The path to a BED file that contains genomic regions on which TF predictions should be made. 
+The path to a BED file that contains genomic regions on which TF predictions should be made. Default: `None` (predictions are made throughout the entire chromosome(s))
 
 > Note: predictions are made only in the genome-wide windows (1,024bp, `--step_size` apart) that overlap these regions; the windows are not built from the regions themselves, so a window can extend beyond them.
 
