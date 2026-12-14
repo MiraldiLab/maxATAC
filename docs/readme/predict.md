@@ -78,7 +78,7 @@ The path to a BED file that contains genomic regions on which TF predictions sho
 
 ### `-bl, --blacklist`
 
-The path to a BED file of regions to exclude from prediction. Default: `maxATAC blacklist BED file`
+The path to a BED file of regions to exclude from prediction. Default: `maxATAC hg38 blacklist BED file`
 
 ### `-c, -chroms, --chromosomes`
 
