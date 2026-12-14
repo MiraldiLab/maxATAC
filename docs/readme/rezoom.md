@@ -22,34 +22,34 @@ maxatac rezoom -i U2OS.bw --prefix U2OS_maxZooms_0 --max_zooms 0
 
 The path to an input bigWig file.
 
-### `--prefix`
-
-The prefix string used to build the output filename. The extension `.bw` will be added to the filename.
-
 ### `--max_zooms`
 
 The number of zoom levels to compute for the output bigWig file. Zoom levels are pre-computed summary statistics that allow genome browsers (IGV, UCSC Genome Browser) zoom in and out of a region quickly. Fewer levels mean slower loading in browsers, while more levels mean larger files and more memory during writing. Valid range: `0`-`10` (other maxATAC-v2 commands default to `1`). Note: a value of `0` produces a bigWig that cannot be visualized in IGV or the UCSC Genome Browser. See the [pyBigWig README](https://github.com/deeptools/pyBigWig/blob/master/README.md) for further details.
+
+### `--prefix`
+
+The prefix string used to build the output filename. The extension `.bw` will be added to the filename.
 
 ## Optional Arguments
 
 ### `-c`, `--chroms`, `--chromosomes`
 
-The chromosomes to write to the output file. Default: the human autosomal chromosomes (`chr1`-`chr22`).
+The chromosomes to write to the output file. Default: `human autosomal chromosomes (chr1-chr22)`
 
 > Note: this argument MUST be specified in conjunction with both `--genome` and `--chrom_sizes` if the input file was aligned to a genome build other than hg38.
 
 ### `-cs`, `--chrom_sizes`
 
-The path to a chromosome sizes file matching the specified genome build. Default: the chromosome sizes file associated with `--genome`, if installed by [`maxatac data`](./data.md).
+The path to a chromosome sizes file matching the specified genome build. Default: `hg38.chrom.sizes`
 
 ### `--genome`
 
-The genome build specified for this task. Default: `hg38`.
+The genome build corresponding to the input bigWig file. Default: `hg38`
 
 ### `-o`, `--output`, `--output_dir`
 
-The path to the output directory. Default: the current working directory.
+The path to the output directory. Default: `the current working directory`
 
 ### `--loglevel`
 
-The logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info`.
+The logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info`
