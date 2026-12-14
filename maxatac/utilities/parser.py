@@ -1274,7 +1274,7 @@ def get_parser():
                                  dest="roi",
                                  required=False,
                                  help="The BED file of LD blocks for which predictions will be generated. "
-                                      "Default: none (whole-genome prediction)
+                                      "Default: none (whole-genome prediction)"
                                  )
 
     variants_parser.add_argument("--loglevel",
