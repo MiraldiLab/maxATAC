@@ -125,7 +125,7 @@ The logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info
 
 ### `--max_zooms`
 
-The number of zoom levels to compute for the averaged bigWig file. Zoom levels are pre-computed summary statistics that let genome browsers (IGV, UCSC Genome Browser) zoom in and out of a region quickly; fewer levels mean slower loading in browsers, more levels mean more memory during writing. Valid range: `0`-`10`. Default: `1`. 
+The number of zoom levels to compute for the prediction bigWig file. Zoom levels are pre-computed summary statistics that let genome browsers (IGV, UCSC Genome Browser) zoom in and out of a region quickly; fewer levels mean slower loading in browsers, more levels mean more memory during writing. Valid range: `0`-`10`. Default: `1`. 
 
 > Note: a value of `0` produces a bigWig file that cannot be visualized in IGV or the UCSC Genome Browser. See the [pyBigWig README](https://github.com/deeptools/pyBigWig/blob/master/README.md) for details.
 
