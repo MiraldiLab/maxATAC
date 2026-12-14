@@ -41,9 +41,9 @@ The path to the input maxATAC prediction bigWig file.
 
 The bin size (TFBS interval length) used for calling peaks. Default: `32bp` (the resolution of the maxATAC models).
 
-### `-c, -chroms, --chromosomes`
+### `-c, --chroms, -chromosomes, --chromosomes`
 
-The chromosomes on which predictions should be made. Default: `human autosomal chromosomes 1-22`
+The chromosomes on which peaks should be called. Default: `human autosomal chromosomes 1-22`
 
 > Note: chromosomes that are not in the prediction bigWig file are skipped with a warning.
 
@@ -58,7 +58,7 @@ The metric whose calibration grid is used to pick the threshold. Default: `F1`
   
 ### `-cutoff_value, --cutoff_value`
 
-The cutoff value for the cutoff type provided; precision, recall, and F1-scores range 0-1. Example: `.7`. 
+The cutoff value for the cutoff type provided; precision, recall, and F1-scores range 0-1. Example: `0.7`. 
 
 > Note: this argument is optional for `F1`, where omitting it selects the threshold with the highest F1.
 
@@ -70,7 +70,7 @@ The logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info
 
 ### `--model_version`
 
-The model set that should be used: `v2` for the maxATAC-v2 models, or `v1` for the maxATAC v1 (binary) models, for backward compatibility. This sets the format of `--cutoff_file`: `v2` for maxATAC-v2 tables (`<TF>_cross_celltype.tsv`), or `v1` for maxATAC v1 tables (`<TF>_validationPerformance_vs_thresholdCalibration.tsv`). Default: `v2`
+The `--cutoff_file` that should be used: `v2` for the maxATAC-v2 models, or `v1` for the maxATAC v1 (binary) models, for backward compatibility. Specify `v2` for maxATAC-v2 tables (`<TF>_cross_celltype.tsv`) or `v1` for maxATAC v1 tables (`<TF>_validationPerformance_vs_thresholdCalibration.tsv`). Default: `v2`
 
 ### `-n, --name, -prefix, --prefix`
 
