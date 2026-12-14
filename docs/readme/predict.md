@@ -70,7 +70,7 @@ The number of prediction regions per batch. Default: `10000`
 
 ### `--bed, --peaks, --regions, --roi, -roi`
 
-The path to a BED file that contains genomic regions on which TF predictions should be made. 
+The path to a BED file that contains genomic regions on which TF predictions should be made. Default: `None` (predictions are made throughout the entire chromosome(s))
 
 > Note: predictions are made only in the genome-wide windows (1,024bp, `--step_size` apart) that overlap these regions; the windows are not built from the regions themselves, so a window can extend beyond them.
 
@@ -78,7 +78,7 @@ The path to a BED file that contains genomic regions on which TF predictions sho
 
 ### `-bl, --blacklist`
 
-The path to a BED file of regions to exclude from prediction. Default: `maxATAC blacklist BED file`
+The path to a BED file of regions to exclude from prediction. Default: `maxATAC hg38 blacklist BED file`
 
 ### `-c, -chroms, --chromosomes`
 
@@ -125,7 +125,7 @@ The logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info
 
 ### `--max_zooms`
 
-The number of zoom levels to compute for the averaged bigWig file. Zoom levels are pre-computed summary statistics that let genome browsers (IGV, UCSC Genome Browser) zoom in and out of a region quickly; fewer levels mean slower loading in browsers, more levels mean more memory during writing. Valid range: `0`-`10`. Default: `1`. 
+The number of zoom levels to compute for the prediction bigWig file. Zoom levels are pre-computed summary statistics that let genome browsers (IGV, UCSC Genome Browser) zoom in and out of a region quickly; fewer levels mean slower loading in browsers, more levels mean more memory during writing. Valid range: `0`-`10`. Default: `1`. 
 
 > Note: a value of `0` produces a bigWig file that cannot be visualized in IGV or the UCSC Genome Browser. See the [pyBigWig README](https://github.com/deeptools/pyBigWig/blob/master/README.md) for details.
 
@@ -155,7 +155,7 @@ The path to the 2bit DNA sequence for the genome of interest.  Default: `hg38.2b
 
 ### `-skip_call_peaks, --skip_call_peaks`
 
-A flag that determines whether peak calling should be skipped at the end of prediction, even when a calibration table is available.
+A flag that determines whether peak calling should be skipped at the end of prediction, even when a calibration table is available. Default: `False`
 
 ### `--step_size`
 
@@ -171,4 +171,4 @@ The maximum number of chromosomes on which predictions should be generated in pa
 
 ### `-w, --windows`
 
-The windows to use for prediction. These windows must be 1,024bp wide and have a consistent step size, as they replace windows generated *de novo* by `predict`.
+The windows to use for prediction. These windows must be 1,024bp wide and have a consistent step size, as they replace windows generated *de novo* by `predict`. Default: `None`
