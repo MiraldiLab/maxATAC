@@ -73,11 +73,11 @@ The bin size (bp) at which predictions and gold standards are compared. Default:
 
 ### `--blacklist_bed`
 
-The path to a blacklist BED file of regions to exclude, used to count the non-blacklisted bins. Default: the `.bed` file with the same basename as `--blacklist_bw`, in the same directory.
+The path to a blacklist BED file of regions to exclude, used to count the non-blacklisted bins. Default: `maxATAC hg38 blacklist BED file`.
 
 ### `--blacklist_bw`
 
-The path to a blacklist bigWig signal file of regions to exclude. Unless `--blacklist_bed` is given, a BED file with the same basename must be in the same directory. Default: the maxATAC-defined blacklist for hg38.
+The path to a blacklist bigWig signal file of regions to exclude. Unless `--blacklist_bed` is given, a BED file with the same basename must be in the same directory. Default: `maxATAC hg38 blacklist bigWig file`.
 
 ### `--chromosomes`
 
@@ -85,11 +85,11 @@ The single held-out chromosome used to calibrate the thresholds. Exactly one chr
 
 ### `--chrom_sizes`
 
-The path to a chromosome sizes file. Default: hg38.chrom.sizes.
+The path to a chromosome sizes file. Default: `hg38.chrom.sizes`.
 
 ### `--genome`
 
-The reference genome build. It is used to resolve the default `--chrom_sizes` and `--blacklist_bw`, which are looked up in `~/opt/maxatac/data/<genome>/` (see [`maxatac data`](./data.md)). It can be given before or after the subcommand. Only hg38 has been tested extensively. Default: `hg38`
+The genome build used for this task. It is used to resolve the default `--chrom_sizes` and `--blacklist_bw`, which are looked up in `~/opt/maxatac/data/<genome>/` (see [`maxatac data`](./data.md)). It can be given before or after the subcommand. Only hg38 has been tested extensively. Default: `hg38`
 
 ### `--loglevel`
 
