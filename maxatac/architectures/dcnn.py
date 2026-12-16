@@ -315,10 +315,10 @@ def get_dilated_cnn(
             loss_function = cauchy_lf()
 
         else:
-            from maxatac.utilities.losses import mse
-            loss = "mse"
-            loss_function = mse()
-            logging.info("No loss function selected, selecting default quantitative loss function of MSE")
+            from maxatac.utilities.losses import poissonnll
+            loss = "poissonnll"
+            loss_function = poissonnll()
+            logging.info("No loss function selected, selecting default quantitative loss function of Poisson-NLL")
 
 
         logging.info("You have selected to use the following Loss Function: " + "\n - " + str(loss))

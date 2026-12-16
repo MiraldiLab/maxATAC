@@ -32,13 +32,13 @@ The ATAC-seq bigWig signal track that will be used to make predictions of TF bin
 
 ### `-m, --model`
 
-The trained maxATAC model that will be used to predict TF binding. This is a .h5 file produced from `maxatac train`. 
+The maxATAC model that will be used to predict TF binding. This is a .h5 file produced from `maxatac train`. 
 
 ### `-n`, `--name`, `--prefix`
 
 The output filename prefix to use.
 
-### `--variants_bed`
+### `-variants_bed", --variants_bed`
 
 The BED file of nucleotides to change. The first three columns should be the coordinates (i.e., standard BED columns) and the fourth column should be the nucleotide to use.
 
@@ -46,19 +46,19 @@ The BED file of nucleotides to change. The first three columns should be the coo
 
 ### `--blacklist`
 
-The path to a BED file with regions to be excluded from the specified genome build. Default: maxATAC-defined blacklist for `--genome`.
+The path to a BED file with regions to be excluded from the specified genome build. Default: `maxATAC hg38 blacklist BED file`.
 
 ### `-c`, `-chroms`, `--chromosomes`
 
-The chromosomes on which predictions should be made. Default: all human chromosomes (chr1-22, X, Y)
+The chromosomes on which variant predictions should be made. Default: `all human chromosomes (chr1-22, X, Y)`
 
 ### `-cs`, `--chrom_sizes`, `-chromosome_sizes`
 
-The path to a chromosome sizes file matching the specified genome build. This is used to generate the bigWig signal tracks. Default: hg38.chrom.sizes
+The path to a chromosome sizes file matching the specified genome build. This is used to generate the bigWig signal tracks. Default: `hg38.chrom.sizes`
 
 ### `--genome`
 
-The genome build specified for this task (i.e. hg38). Used to resolve the default `--sequence`, `--blacklist` and `--chrom_sizes` arguments. Default: `hg38`
+The genome build specified for this task (i.e. hg38). Used to resolve the default `--sequence`, `--blacklist`, and `--chrom_sizes` arguments. Default: `hg38`
 
 ### `--loglevel`
 
@@ -70,13 +70,8 @@ The path to the output directory. Default: `./variants` (which is created in the
 
 ### `-roi`
 
-The BED file of intervals to use for prediction windows. Predictions will be limited to these specific regions. Only the first three columns of the file will be considered when making the prediction windows. Default: whole-genome prediction. 
+The BED file of intervals to use for prediction windows. Predictions will be limited to these specific regions. Only the first three columns of the file will be considered when making the prediction windows. Default: `none` (whole-genome prediction). 
 
 ### `-s`, `--sequence`
 
 The path to the 2bit DNA sequence for the genome build of interest. Default: hg38.2bit
-
-### `--step_size`
-
-This option currently has no effect: the prediction windows always advance in steps of 256 bp.
-
