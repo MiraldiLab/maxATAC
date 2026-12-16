@@ -1,7 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=maxATAC
+Comment=maxATAC-v2: quantitative TF binding prediction from ATAC-seq
+Exec=maxatac
 Icon=maxatac
-Categories=Development;
+Categories=Science;Biology;
 Terminal=true
-

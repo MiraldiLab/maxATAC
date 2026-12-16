@@ -10,8 +10,8 @@ name: Release
 # 2. Builds the sdist and wheel and checks their version matches the tag
 # 3. Once CI and the end-to-end test pass, builds the Docker image from the tagged commit, checks the version
 #    inside it and pushes it to ghcr.io/<repository owner>/quant-maxatac:<version> (and :latest for final releases)
-# 4. Creates a GitHub Release with the packages, the e2e metrics and the image in the notes and the benchmark
-#    files attached. a/b/rc tags (v2.0.0b2, v2.0.0rc1) are marked as pre-releases
+# 4. Creates a GitHub Release with the packages, the e2e metrics and the image in the notes, and the benchmark
+#    files and constraints-py3.11.txt (the package versions the e2e test passed with) attached. a/b/rc tags (v2.0.0b2, v2.0.0rc1) are marked as pre-releases
 #
 # The first image pushed to a repository owner's GHCR is private: make it public once in the package settings.
 #
@@ -207,6 +207,8 @@ jobs:
             echo
             echo "Install: \`pip install https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/$(cd dist && ls *.whl)\`, then \`maxatac data\` installs the matching models."
             echo
+            echo "Reproducible install: add \`-c https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/constraints-py3.11.txt\` to the \`pip install\` command to get the package versions this release was tested with (Python 3.11)."
+            echo
             echo "Docker: \`docker pull ${IMAGE}\` (no data inside: mount ~/opt/maxatac, see the [Dockerfile](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/Dockerfile))."
             echo
             cat e2e_out/metrics.md
@@ -221,6 +223,9 @@ jobs:
           prerelease=""
           if [[ "${GITHUB_REF_NAME}" =~ (a|b|rc)[0-9]+$ ]]; then prerelease="--prerelease"; fi
 
+          # The versions of all packages the end-to-end test passed with, named for the Python it ran on
+          cp e2e_out/constraints.txt constraints-py3.11.txt
+
           gh release create "${GITHUB_REF_NAME}" \
             --repo "${GITHUB_REPOSITORY}" \
             --title "maxATAC-v2 ${GITHUB_REF_NAME}" \
@@ -228,6 +233,7 @@ jobs:
             --generate-notes \
             ${prerelease} \
             dist/* \
+            constraints-py3.11.txt \
             e2e_out/metrics.json \
             e2e_out/benchmark/*.tsv \
             e2e_out/benchmark/*.png

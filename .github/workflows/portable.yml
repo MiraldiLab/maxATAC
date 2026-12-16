@@ -1,0 +1,60 @@
+name: Portable (AppImage)
+
+# Builds the Linux AppImage of a release: one executable file with Python, maxATAC-v2 and the tools it calls
+# (packaging/portable/linux). Run it by hand once a release exists, e.g. for tag v2.0.0rc5:
+#   Actions -> Portable (AppImage) -> Run workflow -> tag: v2.0.0rc5
+# It is not part of release.yml, so a problem here never blocks a release. With "upload" it attaches the
+# AppImage to the GitHub Release of that tag; without it, the AppImage is only a workflow artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to package, e.g. v2.0.0rc5 (the release must exist for the constraints file)"
+        required: true
+      upload:
+        description: "Attach the AppImage to the GitHub Release of the tag"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  appimage:
+    name: Build the AppImage
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write   # to attach the AppImage to the release
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        env:
+          MAXATAC_REPO: ${{ github.server_url }}/${{ github.repository }}.git
+        run: bash packaging/portable/linux/build_appimage.sh "${{ inputs.tag }}" appimage_out
+
+      - name: Test the AppImage
+        # GitHub runners have no FUSE: extract the AppImage on each run instead of mounting it
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          version="${{ inputs.tag }}"
+          appimage="appimage_out/maxatac-${version#v}-x86_64.AppImage"
+          chmod +x "${appimage}"
+          "${appimage}" -h
+          "${appimage}" data -h
+          "${appimage}" predict -h > /dev/null
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appimage
+          path: appimage_out/*.AppImage
+          retention-days: 14
+
+      - name: Attach to the release
+        if: inputs.upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ inputs.tag }}" appimage_out/*.AppImage --repo "${GITHUB_REPOSITORY}"

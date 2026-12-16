@@ -65,9 +65,22 @@ wget https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit -O ~/opt/
 
 5. Test installation with `maxatac -h`
 
+#### Reproducing the tested package versions
+
+`pip install` picks the newest version of most dependencies. Each release attaches `constraints-py3.11.txt`, the package versions its end-to-end test passed with on Python 3.11, next to the wheel. After installing `ushuffle` (step 3 above), install the release wheel with the constraints, for example for release `v2.0.0rc5`:
+
+```bash
+R=https://github.com/MiraldiLab/maxATAC/releases/download/v2.0.0rc5
+pip install -c $R/constraints-py3.11.txt $R/maxatac-2.0.0rc5-py3-none-any.whl
+```
+
+The release page lists the exact wheel name. Replace the tag and version with the release you want.
+
+The Docker image below is the other fully tested option.
+
 #### Running maxATAC-v2 with Docker
 
-Every maxATAC-v2 release publishes a CPU Docker image, built from the release after its tests pass: `ghcr.io/miraldilab/quant-maxatac:<version>`, for example `2.0.0rc1`. The [release notes](https://github.com/MiraldiLab/maxATAC/releases) list the image of each release. `:latest` points to the newest final release; pre-releases (`b`, `rc`) are only available by version.
+Every maxATAC-v2 release publishes a CPU Docker image, built from the release after its tests pass: `ghcr.io/miraldilab/quant-maxatac:<version>`, for example `2.0.0rc5`. The [release notes](https://github.com/MiraldiLab/maxATAC/releases) list the image of each release. `:latest` points to the newest final release; pre-releases (`b`, `rc`) are only available by version.
 
 The image contains maxATAC-v2 and the tools it calls (bedtools, samtools, pigz, bedGraphToBigWig, git, wget), but no reference data or models: keep those on your machine in `~/opt/maxatac` and mount that folder into the container.
 
@@ -75,19 +88,19 @@ The image contains maxATAC-v2 and the tools it calls (bedtools, samtools, pigz, 
 2. Pull the image:
 
    ```bash
-   docker pull ghcr.io/miraldilab/quant-maxatac:2.0.0rc1
+   docker pull ghcr.io/miraldilab/quant-maxatac:2.0.0rc5
    ```
 
 3. Download the reference data and models once into `~/opt/maxatac` (later runs reuse them):
 
    ```bash
-   docker run --rm --user "$(id -u):$(id -g)" -v ~/opt/maxatac:/home/maxatac/opt/maxatac ghcr.io/miraldilab/quant-maxatac:2.0.0rc1 maxatac data
+   docker run --rm --user "$(id -u):$(id -g)" -v ~/opt/maxatac:/home/maxatac/opt/maxatac ghcr.io/miraldilab/quant-maxatac:2.0.0rc5 maxatac data
    ```
 
 4. Run maxATAC-v2 with the data folder and your working directory mounted, for example:
 
    ```bash
-   docker run --rm --user "$(id -u):$(id -g)" -v ~/opt/maxatac:/home/maxatac/opt/maxatac -v "$PWD":/work ghcr.io/miraldilab/quant-maxatac:2.0.0rc1 maxatac predict --tf_name CTCF --signal sample.bw --prefix sample_CTCF
+   docker run --rm --user "$(id -u):$(id -g)" -v ~/opt/maxatac:/home/maxatac/opt/maxatac -v "$PWD":/work ghcr.io/miraldilab/quant-maxatac:2.0.0rc5 maxatac predict --tf_name CTCF --signal sample.bw --prefix sample_CTCF
    ```
 
    Inside the container, `/work` is your current directory, so input and output paths are relative to it. For an interactive shell instead, use `docker run --rm -ti` with the same mounts and `/bin/bash` in place of the `maxatac` command.
@@ -95,6 +108,18 @@ The image contains maxATAC-v2 and the tools it calls (bedtools, samtools, pigz, 
 On HPC clusters, use [Apptainer/Singularity](https://apptainer.org/), which mounts your home directory, and so `~/opt/maxatac`, by default:
 
 ```bash
-apptainer exec docker://ghcr.io/miraldilab/quant-maxatac:2.0.0rc1 maxatac predict --tf_name CTCF --signal sample.bw --prefix sample_CTCF
+apptainer exec docker://ghcr.io/miraldilab/quant-maxatac:2.0.0rc5 maxatac predict --tf_name CTCF --signal sample.bw --prefix sample_CTCF
 ```
+
+#### Running maxATAC-v2 as a single file (Linux AppImage)
+
+For Linux machines without conda or Docker, a release can have an AppImage: one executable file with Python, maxATAC-v2 and the tools it calls (bedtools, samtools, pigz, bedGraphToBigWig, git, wget). It needs a 64-bit Linux with glibc 2.28 or newer (Debian 10, Ubuntu 18.10, RHEL 8 or later) and is about 700 MB. If the release page lists a `maxatac-<version>-x86_64.AppImage`:
+
+```bash
+chmod +x maxatac-2.0.0-x86_64.AppImage
+./maxatac-2.0.0-x86_64.AppImage data
+./maxatac-2.0.0-x86_64.AppImage predict --tf_name CTCF --signal sample.bw --prefix sample_CTCF
+```
+
+Without FUSE (some clusters and containers), run it with `APPIMAGE_EXTRACT_AND_RUN=1` in front, or extract it once with `--appimage-extract` and run `squashfs-root/AppRun`. The AppImage is not built automatically with a release: the maintainers build it with the [Portable (AppImage)](.github/workflows/portable.yml) workflow, or locally with `bash packaging/portable/linux/build_appimage.sh <tag>` (needs Docker).
 

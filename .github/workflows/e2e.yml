@@ -119,6 +119,19 @@ jobs:
           TEST_DATA: test_data/data
           OUT: e2e_out
 
+      - name: Record the tested package versions
+        # The versions this run passed with, as a pip constraints file. release.yml attaches it to the release
+        # (pip install maxatac -c constraints-py3.11.txt). Not recorded when the run fails.
+        # Constraints cannot be URLs, so the ushuffle line (installed from git) and the editable install are dropped
+        run: |
+          mkdir -p e2e_out
+          {
+            echo "# Package versions that passed the maxATAC-v2 end-to-end test"
+            echo "# ${GITHUB_SHA} on Python $(python -c 'import platform; print(platform.python_version())'), $(date -u +%Y-%m-%d)"
+            pip freeze --exclude-editable | grep -v " @ "
+          } > e2e_out/constraints.txt
+          cat e2e_out/constraints.txt
+
       - name: Check for a downloaded hg38.2bit
         id: twobit
         if: always() && steps.twobit-cache.outputs.cache-hit != 'true'
