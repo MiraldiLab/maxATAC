@@ -65,7 +65,7 @@ def run_normalization(args):
         min_value = args.min
 
     elif (args.max is None and args.min is not None) or (args.max is not None and args.min is None):
-        raise(Exception("Please check the call to normalize.py! Only one of --min and --max is specified, but both must be specified if using user-specified values for min-max normalization."))
+        raise(Exception("Only one of --min and --max is specified, but both must be specified if using user-specified values for min-max normalization."))
 
     else:
         logging.info("Calculating stats per chromosome")
