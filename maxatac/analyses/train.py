@@ -85,7 +85,8 @@ def run_training(args):
                                  target_scale_factor=args.target_scale_factor,
                                  dense=args.dense,
                                  weights=args.weights,
-                                 loss=args.loss
+                                 loss=args.loss,
+                                 gamma=args.gamma
                                  )
 
     logging.info("Import training regions")
