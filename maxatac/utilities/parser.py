@@ -924,7 +924,7 @@ def get_parser():
                                   dest="prefix",
                                   type=str,
                                   required=True,
-                                  help="The output filename prefix to use."
+                                  help="The output filename prefix to use. This string should not contain periods (".")."
                                   )
   
     # Add optional arguments to the parser
@@ -1050,7 +1050,8 @@ def get_parser():
                                   dest="output_directory",
                                   type=str,
                                   default="./benchmarking_results",
-                                  help="The directory where benchmarking results will be stored. Default: ./benchmarking_results"
+                                  help="The directory where benchmarking results will be stored. This string should not contain periods ("."). "
+                                       "Default: ./benchmarking_results"
                                   )
 
     benchmark_parser.add_argument("--loglevel",

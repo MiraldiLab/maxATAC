@@ -5,6 +5,8 @@ The `variants` function is intended for using a maxATAC model to predict TF bind
 
 `maxatac variants` takes as input a BED file of variants and the nucleotide to use at that position. You must also provide the regions in which you want to make predictions. This function will then merge nearby ROI intervals (+/- 512bp) and create sliding windows (1024bp wide x 256bp step) along the ROI. Regions at the end of the interval will be trimmmed off if they are less than 1,024 bp long. 
 
+> Note: the step size (256bp) is currently a fixed parameter.
+
 ## Example Command
 
 ```bash
@@ -38,7 +40,7 @@ The maxATAC model that will be used to predict TF binding. This is a .h5 file pr
 
 The output filename prefix to use.
 
-### `-variants_bed", --variants_bed`
+### `-variants_bed, --variants_bed`
 
 The BED file of nucleotides to change. The first three columns should be the coordinates (i.e., standard BED columns) and the fourth column should be the nucleotide to use.
 

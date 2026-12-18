@@ -63,7 +63,7 @@ This option is required in both modes. If the `--quant` option is specified, it 
 
 ### `-n, --name, --prefix`
 
-The output filename prefix to use (without extension). 
+The output filename prefix to use (without extension). This string should not contain periods (".").
 
 ## Quantitative Benchmark Arguments
 
@@ -133,7 +133,9 @@ The logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info
 
 ### `-o, --output_directory`
 
-The path to the output directory. Default: `./benchmarking_results` (which is created in the current working directory)
+The path to the output directory. Default: `./benchmarking_results` (which is created in the current working directory) 
+
+> Note: folder names in this path should not contain periods (".").
 
 ### `--peak_based`
 

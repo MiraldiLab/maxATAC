@@ -88,10 +88,6 @@ The number of examples to use per training batch. Default: `1000`
 
 The BED file of regions that should be excluded from the training/validation ROI pools. Default: `maxATAC hg38 blacklist BED file`.
 
-### `--chroms`
-
-The list of chromosomes that should be used, which includes the training and validation chromosomes. Default: ```["chr2", "chr3", "chr4", "chr5", "chr6", "chr7", "chr9", "chr10", "chr11", "chr12", "chr13", "chr14", "chr15", "chr16", "chr17", "chr18", "chr19", "chr20", "chr21", "chr22"]```
-
 ### `--chrom_sizes`
 
 The path to a chromosome sizes file matching the specified genome build. Default: `hg38.chrom.sizes`.
