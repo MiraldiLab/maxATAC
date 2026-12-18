@@ -77,7 +77,7 @@ The logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info
 
 ### `--max`
 
-The maximum integer value for `min-max` normalization. Default: `False` (the maximum is calculated based on the ATAC-seq signal track; see the  `--max_percentile` argument).
+The maximum value for `min-max` normalization. Default: `None` (the maximum is calculated based on the ATAC-seq signal track; see the  `--max_percentile` argument).
 
 ### `--max_percentile`
 
@@ -97,9 +97,9 @@ The method to use for normalization: `min-max`, `arcsinh`, `log1p`, `sqrt`, `thr
 
 ### `--min`
 
-The minimum integer value for `min-max` normalization. Default: `0`
+The minimum value for `min-max` normalization. Default: `None`
 
-> Note: this option is only used together with `--max`. If `--max` is not specified, the minimum is the lowest non-blacklisted value in the chosen chromosomes. 
+> Note: this option is only used together with `--max` and MUST be specified if `--max` is specified. If `--max` is not specified, the minimum is the lowest non-blacklisted value in the chosen chromosomes. 
 
 ### `-o`, `--output`, `--output_dir`
 
