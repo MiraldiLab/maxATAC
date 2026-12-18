@@ -96,9 +96,6 @@ def run_normalization(args):
             if args.method == "min-max":
                 normalized_signal = minmax_normalize_array(chr_vals, min_value, max_value, clip=args.clip)
 
-            # elif args.method == "zscore":
-            #     normalized_signal = zscore_normalize_array(chr_vals, mean=mean_value, std_dev=std_value)
-
             elif args.method == "arcsinh":
                 normalized_signal = arcsinh_normalize_array(chr_vals)
 
