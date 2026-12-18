@@ -76,9 +76,13 @@ def get_genomic_stats(bigwig_path: str,
         # Write genome stats to text file
         minmax_results_df.to_csv(chromosome_stats, sep="\t", index=False)
 
-        # Find the max value based on percentile
-        max_value = np.percentile(genome_values_array[genome_values_array > 0], max_percentile)
-
+        # Find the max value based on percentile, as long as there is at least one positive value in the file.
+        # Otherwise, throw an exception.
+        if len(genome_values_array[genome_values_array > 0]) > 0:
+          max_value = np.percentile(genome_values_array[genome_values_array > 0], max_percentile)
+        else:
+          raise(Exception("Please check the input bigWig file! The file may be empty or corrupted."))
+  
         mean_value = np.mean(genome_values_array[genome_values_array > 0])
 
         std_value = np.std(genome_values_array[genome_values_array > 0])
