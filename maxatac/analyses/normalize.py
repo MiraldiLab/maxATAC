@@ -97,7 +97,12 @@ def run_normalization(args):
             chr_vals = np.nan_to_num(input_bw.values(chrom_name, 0, chrom_length, numpy=True))
 
             if args.method == "min-max":
-                normalized_signal = minmax_normalize_array(chr_vals, min_value, max_value, clip=args.clip)
+                if min_value == max_value:
+                    raise(Exception("Error: the minimum and maximum values are the same."))
+                elif min_value > max_value:
+                    raise(Exception("Error: the minimum value > maximum value."))
+                else:
+                    normalized_signal = minmax_normalize_array(chr_vals, min_value, max_value, clip=args.clip)
 
             elif args.method == "arcsinh":
                 normalized_signal = arcsinh_normalize_array(chr_vals)
