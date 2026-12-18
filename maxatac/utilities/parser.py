@@ -589,13 +589,13 @@ def get_parser():
                                    + QUANT_OUTPUT_ACTIVATION + " for --quant models."
                               )
 
-    train_parser.add_argument("--chroms",
-                              dest="chroms",
-                              type=str,
-                              nargs="+",
+    train_parser.add_argument("--gamma",
+                              dest="gamma",
+                              type=float,
                               required=False,
-                              default=DEFAULT_TRAIN_VALIDATE_CHRS,
-                              help="The chromosome list to use for training and validation. Default: human chromosomes chr2-7, chr9-22"
+                              default=0.9,
+                              help="The value of the gamma parameter for the Cauchy Loss Function (see: https://arxiv.org/pdf/2302.07238) "
+                                   "Default: 0.9"
                               )
 
     train_parser.add_argument("--tchroms",
