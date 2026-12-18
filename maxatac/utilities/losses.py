@@ -100,9 +100,8 @@ class poissonnll(tf.keras.losses.Loss):
         return loss
 
 class cauchy_lf(tf.keras.losses.Loss):
-    def __init__(self, name="cauchy_lf", **kwargs):
+    def __init__(self, name="cauchy_lf", gamma=0.9, **kwargs):
         super().__init__(name=name)
-        self.gamma = 0.9
 
     def call(self, y_true, y_pred):
         """
@@ -123,6 +122,6 @@ class cauchy_lf(tf.keras.losses.Loss):
         squared_error = tf.square(y_true - y_pred)
 
         # Compute the Cauchy loss
-        loss = ((self.gamma ** 2)/2) * tf.math.log(1 + squared_error / (self.gamma ** 2))
+        loss = ((gamma ** 2)/2) * tf.math.log(1 + squared_error / (gamma ** 2))
 
         return tf.reduce_mean(loss)  # Return the mean loss
