@@ -5,10 +5,10 @@ name: Release
 #
 # 0. Checks the tag first: it must be a canonical PEP 440 version (v2.0.0rc1, not v2.0.0-rc.1) and
 #    MiraldiLab/maxATAC-v2_data must have the same tag
-# 1. Runs CI and the end-to-end test on the tagged commit, the latter with the data repository tag of the same
-#    name (`maxatac data --data_version <tag>`)
+# 1. Runs CI, the end-to-end test and the prepare/normalize test on the tagged commit, the latter two with the
+#    data repository tag of the same name (`maxatac data --data_version <tag>`)
 # 2. Builds the sdist and wheel and checks their version matches the tag
-# 3. Once CI and the end-to-end test pass, builds the Docker image from the tagged commit, checks the version
+# 3. Once CI and both end-to-end tests pass, builds the Docker image from the tagged commit, checks the version
 #    inside it and pushes it to ghcr.io/<repository owner>/quant-maxatac:<version> (and :latest for final releases)
 # 4. Creates a GitHub Release with the packages, the e2e metrics and the image in the notes, and the benchmark
 #    files and constraints-py3.11.txt (the package versions the e2e test passed with) attached. a/b/rc tags (v2.0.0b2, v2.0.0rc1) are marked as pre-releases
@@ -76,6 +76,12 @@ jobs:
     with:
       data_version: ${{ github.ref_name }}
 
+  prepare:
+    needs: tag
+    uses: ./.github/workflows/prepare.yml
+    with:
+      data_version: ${{ github.ref_name }}
+
   build:
     name: Build packages
     needs: tag
@@ -115,7 +121,7 @@ jobs:
   image:
     name: Docker image
     # Only publish an image of code that passed the checks
-    needs: [ci, e2e]
+    needs: [ci, e2e, prepare]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -183,7 +189,7 @@ jobs:
 
   release:
     name: GitHub Release
-    needs: [ci, e2e, build, image]
+    needs: [ci, e2e, prepare, build, image]
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -6,6 +6,7 @@ name: Prepare and normalize
 #   reference files and the processing script: https://github.com/MiraldiLab/maxATAC-v2_data (installed by `maxatac data`)
 # The cases and their checks are in tests/e2e/run_prepare.sh and tests/e2e/check_prepare.py, so they can be run
 # outside GitHub too. It takes about 25 minutes: prepare writes dense whole-genome tracks (~500 MB each).
+# release.yml runs it on every release tag, with the data repository tag of the same name.
 
 on:
   push:
@@ -39,6 +40,13 @@ on:
     inputs:
       data_version:
         description: "Data repository tag or branch (`maxatac data --data_version`); empty = match the code version"
+        required: false
+        default: ""
+  workflow_call:
+    # release.yml passes the release tag, so a release is tested with the data of the same tag
+    inputs:
+      data_version:
+        type: string
         required: false
         default: ""
   schedule:

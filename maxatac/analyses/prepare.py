@@ -49,7 +49,14 @@ def run_prepare(args):
                   f"Using {args.threads} threads to run job.")
     
     output_dir = get_dir(args.output_dir)
-    
+
+    # The prepare scripts change into the output directory, where a relative path no longer points at the file
+    args.input = os.path.abspath(args.input)
+    if args.blacklist:
+        args.blacklist = os.path.abspath(args.blacklist)
+    if args.chrom_sizes:
+        args.chrom_sizes = os.path.abspath(args.chrom_sizes)
+
     logging.info("Generate the normalized signal tracks.")
 
     if args.input.endswith(".bam"):
