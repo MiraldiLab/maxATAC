@@ -2,6 +2,8 @@
 
 The `rezoom` function rewrites a bigWig file to include a different number of pre-computed zoom levels. This can be used to e.g., shrink a bigWig prediction or signal track (`--max_zooms 0` or `1`) or to make a bigWig with fewer zoom levels load faster in a genome browser (up to `10`). The signal values are copied unchanged, and missing values are written as `0`.
 
+> Note: it is time-consuming to "inflate" (i.e., increase the number of zoom levels of) a bigWig file, as the zoom levels must be computed by pyBigWig. As a result, re-inflation of a bigWig file processed with `rezoom` may take up to 30 minutes.
+
 ## Examples
 
 Below is an example command:
