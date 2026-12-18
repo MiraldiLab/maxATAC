@@ -838,7 +838,8 @@ def get_parser():
                                   dest="max",
                                   type=float,
                                   required=False,
-                                  help="Specify a maximum integer value to use for min-max normalization? "
+                                  default=None,
+                                  help="The maximum value to use for min-max normalization. Default: None"
                                  )
 
     normalize_parser.add_argument("--clip",
