@@ -59,7 +59,7 @@ def run_training(args):
                   f"Training ROI file (if provided): {args.train_roi} \n" +
                   f"Validation ROI file (if provided): {args.validate_roi} \n" +
                   f"2bit sequence file: {args.sequence} \n" +
-                  "Restricting to chromosomes: \n   - " + "\n   - ".join(args.chroms) + "\n" +
+                  "Restricting to chromosomes: \n   - " + "\n   - ".join(sorted(args.tchroms + args.vchroms)) + "\n" +
                   "Restricting training to chromosomes: \n   - " + "\n   - ".join(args.tchroms) + "\n" +
                   "Restricting validation to chromosomes: \n   - " + "\n   - ".join(args.vchroms) + "\n" +
                   f"Number of batches: {args.batches} \n" +
