@@ -76,8 +76,12 @@ def get_genomic_stats(bigwig_path: str,
         # Write genome stats to text file
         minmax_results_df.to_csv(chromosome_stats, sep="\t", index=False)
 
-        # Find the max value based on percentile
-        max_value = np.percentile(genome_values_array[genome_values_array > 0], max_percentile)
+        # Find the max value based on percentile, as long as there is at least one positive value in the file.
+        # Otherwise, throw an exception.
+        if len(genome_values_array[genome_values_array > 0]) > 0:
+          max_value = np.percentile(genome_values_array[genome_values_array > 0], max_percentile)
+        else:
+          raise(Exception("Please check the input bigWig file! The file may be empty or corrupted."))
 
         mean_value = np.mean(genome_values_array[genome_values_array > 0])
 
@@ -137,38 +141,51 @@ def log1p_normalize_array(array):
     """
     log1p()normalize the numpy array
 
-    :param array: Input array of bigwig values
+    :param array: Input array of bigwig values (must have only non-negative values, otherwise an exception will be thrown)
 
-    :return: Return the natural logarithm of one plus the input array, element-wise. Calculates log(1 + x).
+    :return: Return the natural logarithm of one plus the input array, element-wise. Calculates ln(1 + x).
     """
-    return np.log1p(array)
+    if np.all(array >= 0):
+      return np.log1p(array)
+    else:
+      raise(Exception("Please check the input bigWig file! There are negative values in the file."))
 
 def sqrt_normalize_array(array):
     """
     Square Root normalize the numpy array
 
-    :param array: Input array of bigwig values
+    :param array: Input array of bigwig values (must have only non-negative values, otherwise an exception will be thrown)
 
     :return: Square root normalized array
     """
-    return np.sqrt(array)
+    if np.all(array >= 0):
+      return np.sqrt(array)
+    else:
+      raise(Exception("Please check the input bigWig file! There are negative values in the file."))
 
 def three_fourth_normalize_array(array):
     """
-    Square Root normalize the numpy array
+    Fractional Root (x^3/4) normalize the numpy array
 
-    :param array: Input array of bigwig values
+    :param array: Input array of bigwig values (must have only non-negative values, otherwise an exception will be thrown)
 
     :return: array raised to the (3/4) power
     """
-    return array**(3/4)
+    if np.all(array >= 0):
+      return array**(3/4)
+    else:
+      raise(Exception("Please check the input bigWig file! There are negative values in the file."))
 
 def three_eighths_normalize_array(array):
     """
-    Square Root normalize the numpy array
+    Fractional Root (x^3/8) normalize the numpy array
 
-    :param array: Input array of bigwig values
+    :param array: Input array of bigwig values (must have only non-negative values, otherwise an exception will be thrown)
 
     :return: array raised to the (3/8) power
     """
-    return array**(3/8)
+    if np.all(array >= 0):
+      return array**(3/8)
+    else:
+      raise(Exception("Please check the input bigWig file! There are negative values in the file."))
+      

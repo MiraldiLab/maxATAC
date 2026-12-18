@@ -100,6 +100,10 @@ A flag to specify whether a dense layer should be used at the end of the neural 
 
 The number of epochs for which the model should be trained. Default: `100`
 
+### `--gamma`
+
+The gamma parameter for the Cauchy Loss Function, which controls the shape of the underlying distribution. Possible values include (0, `Inf`). Default: `0.9`
+
 ### `--genome`
 
 The genome build specified for this task (i.e. hg38). It is used to resolve the default `--sequence`, `--blacklist`, and `--chrom_sizes` arguments, which are looked up in `~/opt/maxatac/data/<genome>/` (see [`maxatac data`](./data.md)). It can be given before or after the subcommand. Only hg38 has been tested extensively. Default: `hg38`

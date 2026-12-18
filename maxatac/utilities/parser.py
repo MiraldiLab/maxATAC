@@ -589,13 +589,13 @@ def get_parser():
                                    + QUANT_OUTPUT_ACTIVATION + " for --quant models."
                               )
 
-    train_parser.add_argument("--chroms",
-                              dest="chroms",
-                              type=str,
-                              nargs="+",
+    train_parser.add_argument("--gamma",
+                              dest="gamma",
+                              type=float,
                               required=False,
-                              default=DEFAULT_TRAIN_VALIDATE_CHRS,
-                              help="The chromosome list to use for training and validation. Default: human chromosomes chr2-7, chr9-22"
+                              default=0.9,
+                              help="The value of the gamma parameter for the Cauchy Loss Function (see: https://arxiv.org/pdf/2302.07238) "
+                                   "Default: 0.9"
                               )
 
     train_parser.add_argument("--tchroms",
@@ -828,19 +828,17 @@ def get_parser():
     normalize_parser.add_argument("--min",
                                   dest="min",
                                   required=False,
-                                  type=int,
-                                  default=0,
-                                  help="The minimum value to use for min-max normalization (only used with --max). "
-                                       "Default: 0"
+                                  type=float,
+                                  default=None,
+                                  help="The minimum value to use for min-max normalization (only used with --max). Default: None"
                                  )
 
     normalize_parser.add_argument("--max",
                                   dest="max",
-                                  type=int,
+                                  type=float,
                                   required=False,
-                                  default=False,
-                                  help="Specify a maximum integer value to use for min-max normalization? "
-                                       "Default: False"
+                                  default=None,
+                                  help="The maximum value to use for min-max normalization. Default: None"
                                  )
 
     normalize_parser.add_argument("--clip",

@@ -198,7 +198,8 @@ def get_dilated_cnn(
         target_scale_factor=1,
         dense_b=False,
         weights=None,
-        loss=LOSS
+        loss=LOSS,
+        gamma=0.9
 ):
     """
     If weights are provided they will be loaded into created model
@@ -312,7 +313,7 @@ def get_dilated_cnn(
 
         elif loss == "cauchy_lf":
             from maxatac.utilities.losses import cauchy_lf
-            loss_function = cauchy_lf()
+            loss_function = cauchy_lf(gamma)
 
         else:
             from maxatac.utilities.losses import poissonnll
