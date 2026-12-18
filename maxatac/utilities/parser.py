@@ -829,9 +829,8 @@ def get_parser():
                                   dest="min",
                                   required=False,
                                   type=float,
-                                  default=0.0,
-                                  help="The minimum value to use for min-max normalization (only used with --max). "
-                                       "Default: 0.0"
+                                  default=None,
+                                  help="The minimum value to use for min-max normalization (only used with --max). Default: None"
                                  )
 
     normalize_parser.add_argument("--max",
