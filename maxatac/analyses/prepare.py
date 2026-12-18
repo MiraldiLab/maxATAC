@@ -150,8 +150,9 @@ def run_prepare(args):
     
     args.name = f"{args.name}_IS_slop{args.slop}_RP20M_minmax01"
     args.method = "min-max"
-    args.min = 0
-    args.max = False
+    # None = take the minimum and maximum from the signal track (see --max_percentile)
+    args.min = None
+    args.max = None
     args.max_percentile = 99
     args.clip = False
     # --max_zooms of prepare applies to the normalized output bigWig

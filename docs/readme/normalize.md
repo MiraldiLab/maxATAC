@@ -79,11 +79,13 @@ The logging level (`fatal`, `error`, `warning`, `info`, `debug`). Default: `info
 
 The maximum value for `min-max` normalization. Default: `None` (the maximum is calculated based on the ATAC-seq signal track; see the  `--max_percentile` argument).
 
+> Note: this option is only used with `--method min-max` (it is ignored, with a warning, for the other methods), and it MUST be given together with `--min`.
+
 ### `--max_percentile`
 
 The percentile value to use as the reported maximum value if the specified method is `min-max`. Default: `99` (consistent with ATAC-seq processing for the maxATAC models, where the 99th percentile value was used as the maximum value)
 
-> Note: the specified value must be an integer and is ignored when `--max` is given. 
+> Note: the specified value must be an integer and is ignored when `--min` and `--max` are given. 
 
 ### `--max_zooms`
 
@@ -99,7 +101,7 @@ The method to use for normalization: `min-max`, `arcsinh`, `log1p`, `sqrt`, `thr
 
 The minimum value for `min-max` normalization. Default: `None`
 
-> Note: this option is only used together with `--max` and MUST be specified if `--max` is specified. If `--max` is not specified, the minimum is the lowest non-blacklisted value in the chosen chromosomes. 
+> Note: this option is only used with `--method min-max`, together with `--max`, and MUST be specified if `--max` is specified. If `--max` is not specified, the minimum is the lowest non-blacklisted value in the chosen chromosomes. 
 
 ### `-o`, `--output`, `--output_dir`
 
