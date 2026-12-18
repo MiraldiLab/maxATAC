@@ -87,7 +87,7 @@ def export_loss_mse_coeff(history, tf, TCL, RR, ARC, file_location, suffix="_mod
     plt.style.use(style)
     fig, ([ax1, ax2, ax3, ax4], [ax5, ax6, ax7, ax8]) = plt.subplots(2, 4, sharex=False, sharey=False, figsize=(24, 12))
     fig.suptitle(
-        'Training and Validation: Loss, Mean Squared Error and Coefficiennt of Determination for PCPC training on ' + TCL + '\n' +
+        'Training and Validation: Loss, Mean Squared Error and Coefficient of Determination for Training on ' + TCL + '\n' +
         ' with random ratio set at ' + str(RR) + '  for ' + tf + ' ' + ARC + ' architecture'  '\n \n', fontsize=24)
 
     t_y = history.history['loss']
