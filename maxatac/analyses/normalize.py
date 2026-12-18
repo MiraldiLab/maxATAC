@@ -58,11 +58,14 @@ def run_normalization(args):
     chromosome_length_dictionary = build_chrom_sizes_dict(args.chromosomes, args.chrom_sizes)
 
     # If the user provides a max to normalize to, use that value
-    if args.max:
+    if args.max is not None and args.min is not None:
         logging.info("Using provided minimum and maximum values for normalization")
         logging.info("Minimum value: " + str(args.min) + "\n" + "Maximum value: " + str(args.max))
         max_value = args.max
         min_value = args.min
+
+    elif (args.max is None and args.min is not None) or (args.max is not None and args.min is None):
+        raise(Exception("Please check the call to normalize.py! Only one of --min and --max is specified, but both must be specified if using user-specified values for min-max normalization."))
 
     else:
         logging.info("Calculating stats per chromosome")
