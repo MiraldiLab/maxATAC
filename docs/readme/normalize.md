@@ -9,7 +9,7 @@ The `normalize` function will normalize an input bigWig file using one of the fo
   
 * Variance-stabilizing transformations, provided for preparing **quantitative ChIP-seq target tracks** for `--quant` training and benchmarking:
   * `arcsinh`: inverse hyperbolic sine (`arcsinh(x)`)
-  * `log1p`: natural log of one plus the value (`log(1 + x)`)
+  * `log1p`: natural log of one plus the value (`ln(1 + x)`)
   * `sqrt`: square root (`x^(1/2)`)
   * `three_fourths`: `x^(3/4)`
   * `three_eighths`: `x^(3/8)`
