@@ -100,7 +100,7 @@ class poissonnll(tf.keras.losses.Loss):
         return loss
 
 class cauchy_lf(tf.keras.losses.Loss):
-    def __init__(self, name="cauchy_lf", gamma=0.9, **kwargs):
+    def __init__(self, name="cauchy_lf", gamma, **kwargs):
         super().__init__(name=name)
         self.gamma = gamma
 
