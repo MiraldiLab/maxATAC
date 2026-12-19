@@ -27,9 +27,9 @@ wget https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit -O ~/opt/
 
 #### Installing with Conda
 
-1. Create a conda environment for maxATAC with `conda create -n maxatac -c bioconda python=3.9 samtools wget bedtools ucsc-bedgraphtobigwig pigz git`
+1. Create a conda environment for maxATAC with `conda create -n maxatac -c bioconda python=3.11 samtools wget bedtools ucsc-bedgraphtobigwig pigz git`
 
-> Python 3.9 to 3.11 work (the tests run on 3.10 and 3.11).
+> Python 3.11 is recommended: the end-to-end tests and the releases use it. 3.10 is also tested. Python 3.9 is not tested, and the TensorFlow version maxATAC-v2 needs has no packages for 3.12, so `pip` refuses both.
 
 2. Activate the environment with `conda activate maxatac`, then install `ushuffle` from source before maxATAC-v2, because its PyPI release does not build. This needs `git` and a C compiler:
 
@@ -48,7 +48,7 @@ wget https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit -O ~/opt/
 
 #### Installing with python virtualenv
 
-1. Create a virtual environment for maxATAC with `virtualenv -p python3.9 maxatac`.
+1. Create a virtual environment for maxATAC with `virtualenv -p python3.11 maxatac`.
 
 2. Install required packages and make sure they are on your PATH: samtools, bedtools, bedGraphToBigWig, wget, git, pigz.
 

@@ -63,14 +63,14 @@ def get_description():
 
 setup(
     name="maxatac",
-    description="maxATAC: a suite of user-friendly, deep neural network models for transcription factor binding prediction from ATAC-seq",
+    description="maxATAC-v2: quantitative modeling of ChIP-seq signal and new training data improve transcription factor binding prediction from ATAC-seq",
     long_description=get_description(),
     long_description_content_type="text/markdown",
     version=get_version(),
     url="https://github.com/MiraldiLab/maxATAC",
     download_url="https://github.com/MiraldiLab/maxATAC",
-    author="Tareian, Faiz",
-    author_email="tacazares@gmail.com, faizrizvi1993@gmail.com",
+    author="Akshata, Faiz, Xiaoting",
+    author_email="Akshata.Rudrapatna@cchmc.org, faizrizvi1993@gmail.com, Xiaoting.Chen@cchmc.org",
     license="Apache-2.0",
     include_package_data=True,
     packages=find_packages(
@@ -83,7 +83,8 @@ setup(
             "tests"
         ]
     ),
-    python_requires=">=3.9",
+    # The tests run on 3.10 and 3.11; tensorflow>=2.14,<2.16 (below) has no packages for 3.12
+    python_requires=">=3.10,<3.12",
     install_requires=[
         # Keras 2 API: tf.keras.utils.OrderedEnqueuer and Adam(weight_decay=) need >=2.11,
         # and both were dropped with Keras 3 in TF 2.16

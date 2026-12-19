@@ -23,13 +23,13 @@ ___
 
 It is best to install maxATAC-v2 into a dedicated virtual environment.
 
-maxATAC-v2 requires python 3.9 to 3.11 (the tests run on 3.10 and 3.11), `bedtools`, `samtools`, `pigz`, `wget`, `git`, `graphviz`, and `ucsc-bedgraphtobigwig` in order to run all functions.
+maxATAC-v2 requires python 3.10 or 3.11 (3.11 is recommended: the end-to-end tests and the releases use it), `bedtools`, `samtools`, `pigz`, `wget`, `git`, `graphviz`, and `ucsc-bedgraphtobigwig` in order to run all functions.
 
 > The total install data requirements for maxATAC is ~2 GB.
 
 ### Installing with conda
 
-1. Create a conda environment for maxATAC-v2 using: `conda create -n maxATAC-v2 -c bioconda python=3.9 samtools wget bedtools ucsc-bedgraphtobigwig pigz git`.
+1. Create a conda environment for maxATAC-v2 using: `conda create -n maxATAC-v2 -c bioconda python=3.11 samtools wget bedtools ucsc-bedgraphtobigwig pigz git`.
 
 > If you get an error regarding graphviz while training a model, re-install graphviz using `conda install graphviz`.
 
@@ -52,7 +52,7 @@ maxATAC-v2 requires python 3.9 to 3.11 (the tests run on 3.10 and 3.11), `bedtoo
 
 ### Installing with python virtualenv
 
-1. Create a virtual environment for maxATAC-v2 with `virtualenv -p python3.9 maxatac`.
+1. Create a virtual environment for maxATAC-v2 with `virtualenv -p python3.11 maxatac`.
 
 2. Install required packages and make sure they are in your `$PATH`: samtools, bedtools, bedGraphToBigWig, wget, git, pigz.
 
@@ -237,8 +237,8 @@ ___
 
 ## Publication
 
-The original maxATAC manuscript is available in [PLoS Computational Biology](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1010863).
+The original maxATAC-v2 manuscript is available in [TBD](https://).
 
 ```pre
-Tareian Cazares, Faiz W. Rizvi, Balaji Iyer, Xiaoting Chen, Michael Kotliar, Joseph A. Wayman, Anthony Bejjani, Omer Donmez, Benjamin Wronowski, Sreeja Parameswaran, Leah C. Kottyan, Artem Barski, Matthew T. Weirauch, VB Surya Prasath, Emily R. Miraldi (2023) maxATAC: Genome-scale transcription-factor binding prediction from ATAC-seq with deep neural networks. PLoS Comput Biol 19(1): e1010863. https://doi.org/10.1371/journal.pcbi.1010863
+Akshata N. Rudrapatna, Faiz W. Rizvi, Xiaoting Chen, Phuc Nguyen, Molly Shook, Carmy Forney, Zi F. Yang, Daniella Lu, Omer Donmez, Andrew VonHandorf, Michael Kotliar, Adenike Shittu, Artem Barski, Makiko Iwafuchi, Minji Byun, Leah C. Kottyan, Matthew T. Weirauch, Emily R. Miraldi (2026) maxATAC-v2: quantitative modeling of ChIP-seq signal and new training data improve transcription factor binding prediction from ATAC-seq. [https://TBD]
 ```
