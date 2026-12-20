@@ -380,14 +380,18 @@ def make_stranded_predictions(roi_pool: pd.DataFrame,
     predictions_df["start"] = chr_roi_pool["start"]
     predictions_df["stop"] = chr_roi_pool["stop"]
 
-    # Create BedTool object from the dataframe
-    coordinates_dataframe = pybedtools.BedTool.from_dataframe(predictions_df[['chr', 'start', 'stop']])
+    try:
+        # Create BedTool object from the dataframe
+        coordinates_dataframe = pybedtools.BedTool.from_dataframe(predictions_df[['chr', 'start', 'stop']])
 
-    # Window the intervals into 32 bins
-    windowed_coordinates = coordinates_dataframe.window_maker(b=coordinates_dataframe, n=number_intervals)
+        # Window the intervals into 32 bins
+        windowed_coordinates = coordinates_dataframe.window_maker(b=coordinates_dataframe, n=number_intervals)
 
-    # Create a dataframe from the BedTool object
-    windowed_coordinates_dataframe = windowed_coordinates.to_dataframe()
+        # Create a dataframe from the BedTool object
+        windowed_coordinates_dataframe = windowed_coordinates.to_dataframe()
+
+    finally:
+        pybedtools.cleanup()
 
     # Drop all columns except those that have scores in them
     scores_dataframe = predictions_df.drop(['chr', 'start', 'stop'], axis=1)

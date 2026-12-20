@@ -126,6 +126,8 @@ def run_prediction(args):
                                              windows=args.windows
                                              )
 
+    pybedtools.cleanup()
+
     # Find the chromosomes for which we can make predictions based on the requested chroms
     # and the BED regions provided in the ROI file
     chrom_list = list(set(args.chromosomes).intersection(set(regions_pool["chr"].unique())))
