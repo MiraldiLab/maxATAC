@@ -4,6 +4,8 @@
 
 [![Downloads](https://static.pepy.tech/personalized-badge/maxatac?period=total&units=international_system&left_color=black&right_color=blue&left_text=Downloads)](https://pepy.tech/project/maxatac) ![PyPI version](https://badge.fury.io/py/maxatac.svg)
 
+[Introduction](#Introduction) | [Installation](#Installation) | [Quick Start](#maxATAC-v2-Quick-Start-Overview) | [Functions](#maxATAC-v2-Functions) | [Citations](#Publications)
+
 ## Introduction
 
 maxATAC is a Python package for transcription factor (**TF**) binding prediction from ATAC-seq signal and DNA sequence in *human* cell types. maxATAC version 2 (**maxATAC-v2**), the most current software, enables genome-wide prediction of ChIP-seq *signal* and thresholded (discrete) TFBS regions from population-level (bulk) ATAC-seq and pseudobulk single-cell (**sc**)ATAC-seq profiles. maxATAC requires three inputs:
@@ -15,7 +17,7 @@ maxATAC is a Python package for transcription factor (**TF**) binding prediction
 **The maxATAC-v2 models significantly outperform the maxATAC-v1 models**, due to:
 
 * **Improved and expanded training data** While the [maxATAC-v1 training data](https://zenodo.org/records/6761768) enabled model construction for 127 human TFs, the [maxATAC-v2 training data](location TBD) enables model construction for 144 human TFs. [New ChIP-seq and ATAC-seq data generation](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE361134) and curation efforts enabled construction of 19 new TF models (IRF8, KLF3, NFKB1, RBPJ, RUNX3, TP53, E2F1, E2F7, ELK4, KDM2B, PAX5, SOX2, STAT3, TBX3, TP73, ZBTB48, ZC3H8, ZHX1, ZNF75A) and enhancement of 38 "maxATAC-v1 TF" models. In addition, several ChIP-seq and ATAC-seq datasets used for maxATAC-v1 training were newly identified as low quality, contaminated or confounded by a cross-reactive antibody. While some datasets were replaced with high-quality data, maxATAC-v1 TFs CREM and ZNF143 are no longer included in the maxATAC-v2 release, due to removal of impacted ChIP-seq training data. 
-* **Improved modeling from ChIP-seq data** While the original [maxATAC-v1 models](https://doi.org/10.1371/journal.pcbi.1010863) were trained on TF ChIP-seq peak calls and predict TFBS *probability*, [maxATAC-v2 models](https://doi.org/TBD) were trained on *TF ChIP-seq signal* (linear foldchange (**LFC**)) tracks and predict TF ChIP-seq signal, leading to higher resolution and more accurate predictions. 
+* **Improved modeling from ChIP-seq data** While the original [maxATAC-v1 models](https://doi.org/10.1371/journal.pcbi.1010863) were trained on TF ChIP-seq peak calls and predict TFBS *probability*, [maxATAC-v2 models](https://doi.org/TBD) were trained on *TF ChIP-seq signal* (linear fold-change (**LFC**)) tracks and predict TF ChIP-seq signal, leading to higher resolution and more accurate predictions. 
 
 Technical highlights of maxATAC-v2:
 
@@ -33,7 +35,7 @@ ___
 
 It is best to install maxATAC-v2 into a dedicated virtual environment.
 
-maxATAC-v2 requires python 3.10 or 3.11 (3.11 is recommended: the end-to-end tests and the releases use it), `bedtools`, `samtools`, `pigz`, `wget`, `git`, `graphviz`, and `ucsc-bedgraphtobigwig` in order to run all functions.
+maxATAC-v2 requires python 3.10 or 3.11 (3.11 is recommended: the end-to-end tests and the releases use it), `bedtools`, `samtools`, `pigz`, `wget`, `git`, `graphviz` and `ucsc-bedgraphtobigwig` in order to run all functions.
 
 > The total install data requirements for maxATAC is ~2 GB.
 
@@ -113,19 +115,18 @@ ___
 
 ### Inputs
 
-maxATAC-v2 prediction requires four inputs:
+As described above, maxATAC-v2 prediction requires three inputs:
 
 * DNA sequence, in [`.2bit`](https://genome.ucsc.edu/goldenPath/help/twoBit.html) file format.
 * ATAC-seq signal, processed as described [below](#preparing-the-atac-seq-signal).
 * A trained maxATAC-v2 TF model, in [`.h5`](https://www.tensorflow.org/tutorials/keras/save_and_load) file format.
-* Genome files corresponding to the genome build of the sequence and signal information (e.g., hg38, see below note).
   
 ### Outputs
 
 * Predicted TF ChIP-seq signal tracks at 32bp resolution in [`.bw`](https://genome.ucsc.edu/FAQ/FAQformat.html#format6.1) file format. Values are on the (scaled) ChIP-seq signal units the model was trained on and are NOT probabilities.
 * [`.bed`](https://genome.ucsc.edu/FAQ/FAQformat.html#format1) file of TF binding sites, obtained by thresholding the prediction track with the model's calibration table at a user-supplied confidence cut off (a target precision, recall, or F1 value; default: the threshold with the maximum F1 score).
 
-## ATAC-seq data requirements
+### ATAC-seq data requirements
 
 As described in the [maxATAC-v1 publication](https://doi.org/10.1371/journal.pcbi.1010863), **maxATAC processing of ATAC-seq signal is critical to prediction**. Users can use any processing pipeline to generate a BAM file of aligned reads; the [`maxatac prepare`](./docs/readme/prepare.md#Prepare) function performs additional processing steps from this input BAM file. Key processing steps include identification of Tn5 cut sites from ATAC-seq fragments, ATAC-seq signal smoothing, filtering with an extended "maxATAC" blacklist, and robust, min-max-like normalization. The ATAC-seq input is prepared identically for quantitative and binary models.
 
@@ -153,13 +154,13 @@ maxatac prepare -i HighLoading_GM12878.tsv -o ./output -prefix HighLoading_GM128
 
 The prediction parameters and steps are the same for scATAC-seq data after normalization.
 
-## Predicting TF binding from ATAC-seq
+### Predicting TF binding from ATAC-seq
 
 Following maxATAC-specific processing of ATAC-seq signal inputs, use the [`maxatac predict`](./docs/readme/predict.md#Predict) function to predict TF ChIP-seq signal with a maxATAC model.
 
 Predictions can be made genome-wide, for a single chromosome, or in specific genomic intervals.
 
-### Whole-genome prediction
+#### Whole-genome prediction
 
 Below is an example command for prediction across the whole genome. If data has been installed with `maxatac data`, `-tf` selects the distributed model for the TF and its threshold calibration table, so a thresholded BED file of binding sites is written alongside the signal track:
 
@@ -186,7 +187,7 @@ With your own model file, pass its calibration table with `--cutoff_file`, as sh
 maxatac predict -m CTCF_quant.h5 --cutoff_file CTCF_cross_celltype.tsv --signal GM12878_IS_slop20_RP20M_minmax01.bw -n GM12878_CTCF
 ```
 
-### Prediction on a specific chromosome(s)
+#### Prediction on a specific chromosome(s)
 
 Predictions on a single chromosome or subset of chromosomes can be specified using the `--chromosomes` argument, as shown below:
 
@@ -194,7 +195,7 @@ Predictions on a single chromosome or subset of chromosomes can be specified usi
 maxatac predict -tf CTCF --signal GM12878_IS_slop20_RP20M_minmax01.bw -n GM12878_CTCF --chromosomes chr3 chr5
 ```
 
-### Prediction in a specific genomic region(s)
+#### Prediction in a specific genomic region(s)
 
 Predictions within specific regions of the genome (e.g., within a specific chromosome) can be specified by supplying a `BED` file of genomic intervals specifying `roi` (regions of interest), as shown below:
 
@@ -202,7 +203,7 @@ Predictions within specific regions of the genome (e.g., within a specific chrom
 maxatac predict -tf CTCF --signal GM12878_IS_slop20_RP20M_minmax01.bw -n GM12878_CTCF --roi ROI.bed
 ```
 
-### Calling peaks with a different cutoff
+#### Calling peaks with a different cutoff
 
 The prediction track can be re-thresholded without re-running `maxatac predict` using [`maxatac peaks`](./docs/readme/peaks.md). An example command is provided below:
 
@@ -210,7 +211,7 @@ The prediction track can be re-thresholded without re-running `maxatac predict` 
 maxatac peaks -i GM12878_CTCF.bw -cutoff_file CTCF_cross_celltype.tsv -cutoff_type Recall -cutoff_value 0.5
 ```
 
-## Training a maxATAC-v2 model
+### Training a maxATAC-v2 model
 
 [`maxatac train --quant`](./docs/readme/train.md) trains a quantitative model from a meta file that pairs, per cell type, a maxATAC-normalized ATAC-seq track with a **quantitative ChIP-seq signal track** (`Binding_File`), plus ATAC-seq and ChIP-seq peak files. An example command is provided below:
 
@@ -220,7 +221,7 @@ maxatac train --quant --loss mse --sequence hg38.2bit --meta_file CTCF_meta.tsv 
 
 Afterwards, [`maxatac threshold`](./docs/readme/threshold.md) builds a calibration table from validation-cell-type predictions, and [`maxatac benchmark --quant`](./docs/readme/benchmark.md) evaluates predictions against quantitative gold standards.
 
-## Prediction bigWig file sizes 
+### Prediction bigWig file sizes 
 
 Each whole-genome prediction bigWig file is on the order of several hundred MB per TF, and the BED files ~60 MB. Thus, a complete set of maxATAC predictions (for 144 TFs) on a single bigWig signal track can require >100 GB of space. The `rezoom` function can reduce the size of bigWig files by >80% at the cost of visualization (see the [`maxatac rezoom` documentation](./docs/readme/rezoom.md)).
 
@@ -228,7 +229,7 @@ Each whole-genome prediction bigWig file is on the order of several hundred MB p
 
 ___
 
-## maxATAC-v2 functions
+## maxATAC-v2 Functions
 
 | Subcommand                                            | Description                                                                                      |
 |-------------------------------------------------------|--------------------------------------------------------------------------------------------------|
