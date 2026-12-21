@@ -51,9 +51,9 @@ def run_benchmarking(args):
     if args.quant:
         for chromosome in args.chromosomes:
             logging.info("Benchmarking " + chromosome)
-            # Build the results filename
+            # Build the results filename.
             results_filename2 = os.path.join(output_dir,
-                                            args.prefix + "_" + chromosome + "_" + str(args.bin_size) + "_" + "r2_pearson_spearman.tsv")
+                                            args.prefix + "_" + chromosome + "_" + str(args.bin_size) + "_" + "quant_metrics.tsv")
 
             calculate_R2_pearson_spearman(args.prediction,
                                           args.gold_standard,
@@ -64,7 +64,6 @@ def run_benchmarking(args):
                                           results_filename2,
                                           args.blacklist_bw,
                                           args.whitelist_bw,
-                                          args.quant_gs_null,
                                           alternative_prediction_bw=args.alternative_prediction,
                                           prediction_combine_operation=args.prediction_combine_operation
                                           )

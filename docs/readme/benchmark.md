@@ -3,7 +3,7 @@
 The `benchmark` function compares a prediction bigWig file against a gold standard at a chosen resolution (e.g., 200bp bins). It has two modes:
 
 * **Binary benchmark (default):** precision-recall analysis (AUPRC) of the prediction against a **binary** gold standard (1 = TF bound, 0 = unbound). This works for both binary and quantitative predictions, since only the ranking of the prediction scores matters.
-* **Quantitative benchmark (`--quant`):** regression metrics of the prediction against a **quantitative** gold standard (e.g. ChIP-seq signal on the same scale as the model's training targets). These include Mean Absolute Error (MAE) and Pearson and Spearman correlations, plus an observed-vs-predicted scatter plot.
+* **Quantitative benchmark (`--quant`):** regression metrics of the prediction against a **quantitative** gold standard (e.g. ChIP-seq signal on the same scale as the model's training targets). These include Mean Absolute Error (MAE) and the Pearson correlation, plus an observed-vs-predicted scatter plot. The Spearman correlation is reported only when `--whitelist_bw` restricts the benchmark to a domain (see [`--whitelist_bw`](#--whitelist_bw)).
 
 ## Examples
 
@@ -23,7 +23,7 @@ maxatac benchmark --peak_based --random --gold_standard GM12878_CTCF_ENCODE_IDR.
 Quantitative benchmark:
 
 ```bash
-maxatac benchmark --quant --bw GM12878_CTCF_chr1.bw --gold_standard GM12878_CTCF_ENCODE_IDR.bw --quant_gold_standard GM12878_CTCF_signal.bw --quant_gs_null CTCF_signal_all_celltypes_avg.bw --chromosomes chr1 --bin_size 32 --agg mean -n GM12878_CTCF
+maxatac benchmark --quant --bw GM12878_CTCF_chr1.bw --gold_standard GM12878_CTCF_ENCODE_IDR.bw --quant_gold_standard GM12878_CTCF_signal.bw --chromosomes chr1 --bin_size 32 --agg mean -n GM12878_CTCF
 ```
 
 ## Outputs
@@ -42,10 +42,10 @@ Quantitative benchmark, per chromosome:
 
 | Filename                                                   | Description                                                                                  |
 |------------------------------------------------------------|----------------------------------------------------------------------------------------------|
-| `<prefix>_<chr>_<bin_size>_r2_pearson_spearman.tsv`        | The table containing `MAE`, `R2_pred`, `pearson`, `pearson_pval`, `spearman`, and `spearman_pval` metrics                    |
-| `<prefix>_<chr>_<bin_size>_r2_pearson_spearman_scatterPlot.png` | The observed (x) vs. predicted (y) scatterplot with a best-fit line through the origin     |
-| `<prefix>_<chr>_<bin_size>_r2_pearson_spearman_scatterPlot_df.tsv` | The per-bin table (`chrom`, `start`, `end`, `y_pred`, `y_obs`) used to generate the scatterplot      |
-| `<prefix>_<chr>_<bin_size>_R2_yisx_Slope_df.tsv`           | The table containing the slope of the best-fit line and its R² against the identity line `y = x`                       |
+| `<prefix>_<chr>_<bin_size>_quant_metrics.tsv`              | The table containing the `MAE`, `pearson`, and `pearson_pval` metrics, plus `spearman` and `spearman_pval` only when `--whitelist_bw` is specified |
+| `<prefix>_<chr>_<bin_size>_quant_metrics_scatterPlot.png`  | The observed (x) vs. predicted (y) scatterplot with a best-fit line through the origin     |
+| `<prefix>_<chr>_<bin_size>_quant_metrics_scatterPlot_df.tsv` | The per-bin table (`chrom`, `start`, `end`, `y_pred`, `y_obs`) used to generate the scatterplot      |
+| `<prefix>_<chr>_<bin_size>_Slope_df.tsv`                   | The table containing the slope of the best-fit line (`Slope`)                                |
 
 ## Required Arguments
 
@@ -69,21 +69,13 @@ The output filename prefix to use (without extension). This string should not co
 
 ### `--quant`
 
-A flag to specify that quantitative benchmarking should be done, generating quantitative metrics (MAE, R2_pred, Pearson, Spearman, scatterplot) instead of precision-recall analysis. Default: `False`
+A flag to specify that quantitative benchmarking should be done, generating quantitative metrics (MAE, Pearson, scatterplot, and Spearman with `--whitelist_bw`) instead of precision-recall analysis. Default: `False`
 
-> Note: this option requires the `--quant_gold_standard` and `--quant_gs_null` arguments to be specified.
+> Note: this option requires the `--quant_gold_standard` argument to be specified.
 
 ### `--quant_gold_standard`
 
 The path to the quantitative gold standard bigWig file (e.g. ChIP-seq signal). It must be on the same scale as the model's training targets (see: [Quantitative vs. binary targets](./train.md#quantitative-vs-binary-targets)).
-
-### `--quant_gs_null`
-
-The path to the null model bigWig file for `R2_pred`, typically the average of the quantitative gold standard tracks across all training cell types for the TF:
-
-```bash
-maxatac average --quant -i CTCF_*_signal.bw -n CTCF_signal_all_celltypes_avg
-```
 
 ## Optional Arguments
 
@@ -167,6 +159,42 @@ The number of decimal places to which the binned prediction values should be rou
 
 ### `--whitelist_bw`
 
-The path to a whitelist bigWig signal track of regions that should be included. Default: `none`
+The path to a whitelist bigWig signal track of regions that should be included. It works in both modes. Default: `none`
 
-> Note: when this option is specified, benchmarking is restricted to bins that overlap the whitelist track *and* that exclude the regions specified in the blacklist track.
+> Note: when this option is specified, benchmarking is restricted to bins that overlap the whitelist track *and* that exclude the regions specified in the blacklist track. A bin is kept if the maximum value of the whitelist track in it is greater than 0, so the track should be a simple 0/1 peak track (the values are not used as weights). In the quantitative benchmark, the Spearman correlation (`spearman`, `spearman_pval`) is reported only when this option is specified.
+
+**Making a whitelist from a BED or narrowPeak file.** The whitelist has to be a bigWig, so convert the peaks to a bedGraph with the value `1`, then to a bigWig. This requires `bedtools` and `bedGraphToBigWig`:
+
+```bash
+CHROM_SIZES=~/opt/maxatac/data/hg38/hg38.chrom.sizes
+
+# keep the contigs that are in the chromosome sizes file, sort, merge overlapping peaks, set the value to 1
+awk 'NR==FNR{ok[$1];next} $1 in ok' ${CHROM_SIZES} peaks.bed \
+  | sort -k1,1 -k2,2n | bedtools merge -i - \
+  | awk 'BEGIN{OFS="\t"} {print $1,$2,$3,1}' > whitelist.bedGraph
+
+bedGraphToBigWig whitelist.bedGraph ${CHROM_SIZES} whitelist.bw
+```
+
+* Only columns 1-3 of the peak file are used, so narrowPeak files work as they are. Regions without an entry are excluded, so no `0` intervals are needed.
+* The filtering and the merge are required: `bedGraphToBigWig` stops on contigs that are not in the chromosome sizes file and on overlapping intervals.
+* The whitelist needs at least one region on every chromosome passed to `--chromosomes`.
+* Do not build a whitelist from a signal track directly: every bin with a value above 0 would be kept, so call peaks first.
+
+**Use case 1, binary benchmark: motif scanning restricted to ATAC-seq peak regions.** Evaluate the scores of a motif scan (or any other score track) only where the chromatin is accessible. The whitelist is the bigWig of the ATAC-seq peaks, and `--peak_based` reports the area under the precision vs. unique-peak recall curve (AUPUCPR) and the precision at 10% unique-peak recall:
+
+```bash
+maxatac benchmark --bw motif_scan_scores.bw --gold_standard GM12878_CTCF_ENCODE_IDR.bw --whitelist_bw GM12878_ATAC_peaks.bw --peak_based --chromosomes chr1 --bin_size 200 -n GM12878_CTCF_motif_in_ATAC_peaks
+```
+
+> To compare two methods, such as the motif scan and a maxATAC prediction, run both with the same `--whitelist_bw` so that they are evaluated on the same bins.
+
+**Use case 2, quantitative benchmark: metrics within a domain.** Calculate the quantitative metrics only in a domain of interest, for example (a) the ATAC-seq peak regions or (b) the ChIP-seq peak regions of the TF. Each run reports `MAE`, `pearson`, and `spearman`. Over a whole chromosome most bins are background, so the Spearman correlation is only reported for these restricted runs. Run without `--whitelist_bw` for the whole-chromosome (genome-wide) comparison:
+
+```bash
+# (a) within the ATAC-seq peaks
+maxatac benchmark --quant --bw GM12878_CTCF_chr1.bw --gold_standard GM12878_CTCF_ENCODE_IDR.bw --quant_gold_standard GM12878_CTCF_signal.bw --whitelist_bw GM12878_ATAC_peaks.bw --chromosomes chr1 --bin_size 32 --agg mean -n GM12878_CTCF_ATAC_domain
+
+# (b) within the CTCF ChIP-seq peak collection
+maxatac benchmark --quant --bw GM12878_CTCF_chr1.bw --gold_standard GM12878_CTCF_ENCODE_IDR.bw --quant_gold_standard GM12878_CTCF_signal.bw --whitelist_bw CTCF_ChIP_peaks.bw --chromosomes chr1 --bin_size 32 --agg mean -n CTCF_ChIP_domain
+```

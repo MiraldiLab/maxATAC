@@ -3,7 +3,7 @@
 The `average` function averages multiple bigWig files into a single bigWig file. Typical uses:
 
 * Averaging replicate ATAC-seq signal tracks before prediction.
-* Building the **null-model track** for quantitative benchmarking (i.e., `maxatac benchmark --quant_gs_null`). This is the average of the quantitative ChIP-seq gold standard tracks across all **training** cell types for a TF model.
+* Building the **null-model track** for quantitative benchmarking. This could be the average of the quantitative ChIP-seq gold standard tracks across all **training** cell types for a TF model.
 * Averaging quantitative prediction tracks (e.g., across models or replicates).
 
 ## Example

@@ -955,10 +955,7 @@ def get_parser():
     benchmark_parser.add_argument("--quant_gs_null",
                                   dest="quant_gs_null",
                                   type=str,
-                                  help="The null model bigWig file for the quantitative gold standard, typically the average of "
-                                       "the quantitative gold standard tracks across all training cell types for the TF (build it with "
-                                       "`maxatac average --quant`). Used for calculation of R2_pred [1 - SSE(prediction) / SSE(null)]. "
-                                       "Required with --quant."
+                                  help=argparse.SUPPRESS
                                   )
 
     benchmark_parser.add_argument("--peak_based",
@@ -985,9 +982,9 @@ def get_parser():
                                   dest="quant",
                                   action='store_true',
                                   default=False,
-                                  help="Perform quantitative benchmarking? Reports MAE, R2_pred, Pearson, and "
-                                       "Spearman correlation against --quant_gold_standard (using --quant_gs_null as "
-                                       "the null model) and writes an observed-vs-predicted scatter plot, instead of "
+                                  help="Perform quantitative benchmarking? Reports MAE and Pearson correlation against "
+                                       "--quant_gold_standard, plus Spearman correlation when --whitelist_bw is specified, "
+                                       "and writes an observed-vs-predicted scatter plot, instead of "
                                        "precision-recall / AUPRC analysis. Default: False"
                                   )
 
@@ -1071,7 +1068,10 @@ def get_parser():
                                   dest="whitelist_bw",
                                   type=str,
                                   default=None,
-                                  help="The whitelisted regions to include in bigWig format. Default: none"
+                                  help="The whitelisted regions to include in bigWig format. Bins whose maximum "
+                                       "value is greater than 0 are kept, so the track should be a 0/1 peak track. "
+                                       "Restricts the benchmark to a domain (e.g. ATAC-seq peaks); with --quant, "
+                                       "the Spearman correlation is only reported when it is specified. Default: none"
                                   )
 
     benchmark_parser.add_argument("--plot",
@@ -1656,8 +1656,7 @@ def parse_arguments(argsl, cwd_abs_path=None):
             parser.error("the argument --bw/--bigwig/-bw is required")
 
     if args.func == run_benchmarking and args.quant:
-        missing = [flag for flag, value in (("--quant_gold_standard", args.quant_gold_standard),
-                                            ("--quant_gs_null", args.quant_gs_null)) if not value]
+        missing = [flag for flag, value in (("--quant_gold_standard", args.quant_gold_standard),) if not value]
         if missing:
             parser.error("--quant requires " + " and ".join(missing))
 

@@ -55,7 +55,8 @@ def calculate_sse(vector1, vector2):
 
 class calculate_R2_pearson_spearman(object):
     """
-    Calculate the R2, Pearson, and Spearman Correlation for Quantitative Predictions
+    Calculate the MAE and the Pearson Correlation for Quantitative Predictions, plus the Spearman Correlation when a
+    whitelist is given (domain-specific benchmarking).
     :param prediction_bw: The input prediction bigwig file
     :param gold_standard_bw: The input gold standard file
     :param chromosome: The chromosome to limit the analysis to
@@ -75,7 +76,7 @@ class calculate_R2_pearson_spearman(object):
                  results_location,
                  blacklist_bw,
                  whitelist_bw,
-                 quant_gs_null,
+                 quant_gs_null=None,
                  alternative_prediction_bw=None,
                  prediction_combine_operation="mean"
                  ):
@@ -89,7 +90,8 @@ class calculate_R2_pearson_spearman(object):
         self.alternative_prediction_stream = load_bigwig(alternative_prediction_bw) if alternative_prediction_bw else None
         self.goldstandard_stream = load_bigwig(goldstandard_bw)
         self.quant_goldstandard_stream = load_bigwig(quant_goldstandard_bw)
-        self.quant_gs_null_stream = load_bigwig(quant_gs_null)
+        self.quant_gs_null_stream = load_bigwig(quant_gs_null) if quant_gs_null else None
+        self.whitelist_bw = whitelist_bw
 
         self.chromosome = chromosome
         self.chromosome_length = self.goldstandard_stream.chroms(self.chromosome)
@@ -102,7 +104,7 @@ class calculate_R2_pearson_spearman(object):
 
         if prediction_combine_operation == "rank_max":
             raise ValueError("prediction_combine_operation rank_max is for the precision-recall benchmark only; "
-                             "R2, Pearson and Spearman need prediction values, not percentile ranks")
+                             "Pearson and Spearman need prediction values, not percentile ranks")
 
         # This has been modified
         self.blacklist_mask = chromosome_blacklist_mask(blacklist_bw,
@@ -129,7 +131,6 @@ class calculate_R2_pearson_spearman(object):
         self.__import_prediction_array__()
         self.__import_goldstandard_array__()
         self.__import_quant_goldstandard_array__()
-        self.__import_quant_goldstandard_null_array__()
         self.__R2_Sp_P__()
         self.__plot__()
 
@@ -217,36 +218,12 @@ class calculate_R2_pearson_spearman(object):
 
     def __R2_Sp_P__(self):
         """
-        Calculate the R2, Pearson, and Spearman Correlation for Quantitative Predictions
+        Calculate the MAE and the Pearson Correlation for Quantitative Predictions, and the Spearman Correlation only
+        when a whitelist restricts the benchmark to a domain (e.g. ATAC-seq or ChIP-seq peaks). Over a whole
+        chromosome most bins are background, so a rank correlation would mostly rank noise.
         """
-        ### dfdf = pd.read_csv(self.pred_gs_meta, sep='\t')
-        ### dim = dfdf.shape[0]
-
-        blacklist_mask = self.blacklist_mask  # Assuming this is a member variable
-        chromosome = self.chromosome  # Assuming this is a member variable
-        chromosome_length = self.chromosome_length  # Assuming this is a member variable
-        agg_function = self.agg_function  # Assuming this is a member variable
-        bin_count = self.bin_count  # Assuming this is a member variable
-
-
-        logging.info("Calculate R2_pred")
-        SSE_pred = calculate_sse(
-            self.quant_goldstandard_array[self.blacklist_mask],
-            self.prediction_array[self.blacklist_mask])
-        SSE_null = calculate_sse(
-            self.quant_goldstandard_array[self.blacklist_mask],
-            self.quant_goldstandard_null_array[self.blacklist_mask])
-        R2_pred = 1 - SSE_pred / SSE_null
-
-
         logging.info("Calculate Pearson Correlation")
         pearson_score, pearson_pval = pearsonr(
-            self.quant_goldstandard_array[self.blacklist_mask],
-            self.prediction_array[self.blacklist_mask]
-            )
-
-        logging.info("Calculate Spearman Correlation")
-        spearman_score, spearman_pval = spearmanr(
             self.quant_goldstandard_array[self.blacklist_mask],
             self.prediction_array[self.blacklist_mask]
             )
@@ -257,12 +234,22 @@ class calculate_R2_pearson_spearman(object):
             self.prediction_array[self.blacklist_mask]
         )
 
+        metrics_dict = {'MAE': mae_val, 'pearson': pearson_score, 'pearson_pval': pearson_pval}
 
+        if self.whitelist_bw:
+            logging.info("Calculate Spearman Correlation")
+            spearman_score, spearman_pval = spearmanr(
+                self.quant_goldstandard_array[self.blacklist_mask],
+                self.prediction_array[self.blacklist_mask]
+                )
+            metrics_dict['spearman'] = spearman_score
+            metrics_dict['spearman_pval'] = spearman_pval
+        else:
+            logging.info("Spearman Correlation is only calculated with --whitelist_bw (domain-specific benchmarking)")
 
-        R2_Sp_P_df = pd.DataFrame([[mae_val, R2_pred, pearson_score, pearson_pval, spearman_score, spearman_pval]],
-                                  columns=['MAE', 'R2_pred', 'pearson', 'pearson_pval', 'spearman', 'spearman_pval'])
+        metrics_df = pd.DataFrame([metrics_dict])
 
-        R2_Sp_P_df.to_csv(self.results_location, sep='\t', index=None, float_format='%.6e')
+        metrics_df.to_csv(self.results_location, sep='\t', index=None, float_format='%.6e')
 
     def __plot__(self):
 
@@ -351,12 +338,13 @@ class calculate_R2_pearson_spearman(object):
 
         plot_df.to_csv(plot_df_location, sep='\t', index=None)
 
-        R2_yisx_Slope_df = pd.DataFrame([[R2_yisx, m]],
-                                  columns=['R2_yisx', 'Slope'])
-        R2_yisx_Slope_df_location = "_".join(["_".join(self.results_location.split("_")[:-3]), "R2_yisx_Slope_df.tsv"])
+        #
+        Slope_df = pd.DataFrame([[m]], columns=['Slope'])
+        # results_location ends in "_quant_metrics.tsv": drop those two parts and keep "<prefix>_<chr>_<bin_size>"
+        Slope_df_location = "_".join(["_".join(self.results_location.split("_")[:-2]), "Slope_df.tsv"])
 
-        logging.info("Saving R2_yisx")
-        R2_yisx_Slope_df.to_csv(R2_yisx_Slope_df_location, sep='\t', index=None, float_format='%.6e')
+        logging.info("Saving Slope")
+        Slope_df.to_csv(Slope_df_location, sep='\t', index=None, float_format='%.6e')
 
 # masking v1_peak_gs array
 def peak_gs_array_to_member_array(array):

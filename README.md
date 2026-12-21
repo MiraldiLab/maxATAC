@@ -233,7 +233,7 @@ ___
 | Subcommand                                            | Description                                                                                      |
 |-------------------------------------------------------|--------------------------------------------------------------------------------------------------|
 | [`average`](./docs/readme/average.md#Average)         | Average bigWig signal tracks (ATAC-seq, ChIP-seq, or prediction)                                 |
-| [`benchmark`](./docs/readme/benchmark.md#Benchmark)   | Benchmark predictions against ChIP-seq using AUPRC (for binary gold standards) or MAE/R²/Pearson/Spearman (for quantitative gold standards) |
+| [`benchmark`](./docs/readme/benchmark.md#Benchmark)   | Benchmark predictions against ChIP-seq using AUPRC (for binary gold standards) or MAE/Pearson (and Spearman with `--whitelist_bw`) (for quantitative gold standards) |
 | [`data`](./docs/readme/data.md#Data)                  | Download reference data and models                                                               |
 | [`normalize`](./docs/readme/normalize.md#Normalize)   | Normalize / transform bigWig signal tracks (min-max, arcsinh, log, sqrt, power)         |
 | [`peaks`](./docs/readme/peaks.md#Peaks)               | Call "peaks" on prediction tracks using a calibrated threshold                                   |

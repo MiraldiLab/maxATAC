@@ -385,7 +385,7 @@ def test_quant_benchmark_rejects_rank_max(monkeypatch):
 
     with pytest.raises(ValueError, match="rank_max"):
         benchmarking_tools.calculate_R2_pearson_spearman("model.bw", "gs.bw", "quant_gs.bw", "chr1", 200, "mean",
-                                                         "out.tsv", None, None, "null.bw",
+                                                         "out.tsv", None, None,
                                                          alternative_prediction_bw="average.bw",
                                                          prediction_combine_operation="rank_max")
 
@@ -398,5 +398,52 @@ def test_parse_benchmark_rank_max_is_rejected_with_quant():
     assert parser_module.parse_arguments(base + ["--peak_based"], DATA_FOLDER).prediction_combine_operation == "rank_max"
 
     with pytest.raises(SystemExit):
-        parser_module.parse_arguments(base + ["--quant", "--quant_gold_standard", "q.bw", "--quant_gs_null", "n.bw"],
+        parser_module.parse_arguments(base + ["--quant", "--quant_gold_standard", "q.bw"],
                                       DATA_FOLDER)
+
+
+def _run_quant_benchmark(tmp_path, monkeypatch, whitelist_bw):
+    """Run calculate_R2_pearson_spearman on stub bigWigs (no R2/null track) and return its results tables"""
+    import pandas as pd
+    from maxatac.utilities import benchmarking_tools
+
+    rng = np.random.default_rng(3)
+    observed = rng.random(300) * 5
+    prediction = observed + rng.normal(0, 0.5, 300)
+
+    streams = {"model.bw": _StubGoldStandardBigWig(prediction),
+               "gs.bw": _StubGoldStandardBigWig(observed),
+               "quant_gs.bw": _StubGoldStandardBigWig(observed)}
+    monkeypatch.setattr(benchmarking_tools, "load_bigwig", lambda path: streams[path])
+    monkeypatch.setattr(benchmarking_tools, "chromosome_blacklist_mask", lambda *args: np.ones(300, dtype=bool))
+    monkeypatch.setattr(benchmarking_tools, "chromosome_whitelist_mask", lambda *args: np.ones(300, dtype=bool))
+    # The scatter plot needs bedtools; it is not what is tested here, but the slope table is written there
+    monkeypatch.setattr(benchmarking_tools.calculate_R2_pearson_spearman, "__plot__", lambda self: None)
+
+    results = tmp_path / "test_chr1_200_quant_metrics.tsv"
+    benchmarking_tools.calculate_R2_pearson_spearman("model.bw", "gs.bw", "quant_gs.bw", "chr1", 200, "mean",
+                                                     str(results), "blacklist.bw", whitelist_bw)
+    return pd.read_csv(results, sep="\t")
+
+
+def test_quant_benchmark_reports_no_r2_and_spearman_only_with_a_whitelist(tmp_path, monkeypatch):
+    without = _run_quant_benchmark(tmp_path, monkeypatch, None)
+    assert list(without.columns) == ["MAE", "pearson", "pearson_pval"]
+
+    with_whitelist = _run_quant_benchmark(tmp_path, monkeypatch, "whitelist.bw")
+    assert list(with_whitelist.columns) == ["MAE", "pearson", "pearson_pval", "spearman", "spearman_pval"]
+    assert 0.9 < with_whitelist["spearman"].iloc[0] <= 1
+
+
+def test_quant_gs_null_is_hidden_from_the_help_but_still_accepted(capsys):
+    parser_module = pytest.importorskip("maxatac.utilities.parser")
+    base = ["benchmark", "--bw", "model.bw", "--gold_standard", "gs.bw", "--name", "benchmark_test", "--quant",
+            "--quant_gold_standard", "q.bw"]
+
+    # Existing commands that still pass the (ignored) null track keep working
+    assert parser_module.parse_arguments(base + ["--quant_gs_null", "n.bw"], DATA_FOLDER).quant_gs_null == "n.bw"
+    assert parser_module.parse_arguments(base, DATA_FOLDER).quant_gold_standard.endswith("q.bw")
+
+    with pytest.raises(SystemExit):
+        parser_module.parse_arguments(["benchmark", "--help"], DATA_FOLDER)
+    assert "quant_gs_null" not in capsys.readouterr().out
