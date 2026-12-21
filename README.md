@@ -1,4 +1,4 @@
-<img width="2364" height="1253" alt="maxATAC_logo" src="https://user-images.githubusercontent.com/47329147/137503708-86d000ef-d6d4-4f75-99aa-39f8aab6dec5.png" />
+![maxATAC_logo](https://user-images.githubusercontent.com/47329147/137503708-86d000ef-d6d4-4f75-99aa-39f8aab6dec5.png)
 
 # maxATAC: genome-scale transcription-factor binding prediction from ATAC-seq with deep neural networks
 
@@ -6,7 +6,11 @@
 
 ## Introduction
 
-maxATAC is a Python package for transcription factor (**TF**) binding prediction from ATAC-seq signal and DNA sequence in *human* cell types. maxATAC version 2 (**maxATAC-v2**), the most current software, enables genome-wide prediction of ChIP-seq *signal* and thresholded (discrete) TFBS regions from population-level (bulk) ATAC-seq and pseudobulk single-cell (**sc**)ATAC-seq profiles.
+maxATAC is a Python package for transcription factor (**TF**) binding prediction from ATAC-seq signal and DNA sequence in *human* cell types. maxATAC version 2 (**maxATAC-v2**), the most current software, enables genome-wide prediction of ChIP-seq *signal* and thresholded (discrete) TFBS regions from population-level (bulk) ATAC-seq and pseudobulk single-cell (**sc**)ATAC-seq profiles. maxATAC requires three inputs:
+
+* DNA sequence, in [`.2bit`](https://genome.ucsc.edu/goldenPath/help/twoBit.html) file format.
+* ATAC-seq signal, processed as described [below](#preparing-the-atac-seq-signal).
+* Trained maxATAC TF Models, in [`.h5`](https://www.tensorflow.org/tutorials/keras/save_and_load) file format.
  
 **The maxATAC-v2 models significantly outperform the maxATAC-v1 models**, due to:
 
