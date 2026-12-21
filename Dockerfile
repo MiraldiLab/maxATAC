@@ -1,7 +1,7 @@
 #################################################################
 # maxATAC-v2 (CPU)
 #
-# Build:  docker build -t quant-maxatac --build-arg MAXATAC_VERSION=2.0.0rc5 .
+# Build:  docker build -t maxatac-v2 --build-arg MAXATAC_VERSION=2.0.1 .
 #         MAXATAC_VERSION is the release without its "v" (the git tag is not copied into the image). It decides
 #         which data tag `maxatac data` installs; without it the image is a development version and installs the
 #         latest data.
@@ -10,9 +10,9 @@
 # ~/opt/maxatac and mount that directory; `maxatac data` fills it once and later runs reuse it:
 #
 #   docker run --rm --user "$(id -u):$(id -g)" -v ~/opt/maxatac:/home/maxatac/opt/maxatac \
-#       quant-maxatac maxatac data
+#       maxatac-v2 maxatac data
 #   docker run --rm --user "$(id -u):$(id -g)" -v ~/opt/maxatac:/home/maxatac/opt/maxatac -v "$PWD":/work \
-#       quant-maxatac maxatac predict --tf_name CTCF --signal sample.bw --prefix sample_CTCF
+#       maxatac-v2 maxatac predict --tf_name CTCF --signal sample.bw --prefix sample_CTCF
 #
 # Singularity/Apptainer mounts your home directory by default, so ~/opt/maxatac/data on the host is used as is:
 #   apptainer exec docker://<image> maxatac predict ...
@@ -54,7 +54,7 @@ FROM python:${PYTHON_VERSION}-slim-bookworm
 
 ARG MAXATAC_VERSION=""
 # GHCR links the image to this repository (release.yml passes the repository that built it)
-ARG SOURCE_URL=https://github.com/MiraldiLab/quant-maxATAC
+ARG SOURCE_URL=https://github.com/MiraldiLab/maxATAC
 LABEL org.opencontainers.image.title="maxATAC-v2" \
       org.opencontainers.image.description="Deep neural networks predicting quantitative TF ChIP-seq signal from ATAC-seq signal and DNA sequence" \
       org.opencontainers.image.source="${SOURCE_URL}" \

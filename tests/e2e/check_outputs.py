@@ -146,7 +146,6 @@ def report(args):
     keep = np.isfinite(prediction) & ~blacklisted
 
     metrics["pearson"] = float(stats.pearsonr(prediction[keep], observed[keep])[0])
-    metrics["spearman"] = float(stats.spearmanr(prediction[keep], observed[keep])[0])
     metrics["n_bins"] = int(keep.sum())
 
     failures = []

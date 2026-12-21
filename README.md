@@ -52,7 +52,7 @@ maxATAC-v2 requires python 3.10 or 3.11 (3.11 is recommended: the end-to-end tes
 
    > If the build fails, run `pip install "cython<3"` and repeat the last command.
 
-3. Install maxATAC-v2 with `pip install git+https://github.com/MiraldiLab/maxATAC-v2.git@quant`.
+3. Install maxATAC-v2 with `pip install git+https://github.com/MiraldiLab/maxATAC.git@maxATAC-v2`.
 
 4. Test installation with `maxatac -h`.
 
@@ -75,7 +75,7 @@ maxATAC-v2 requires python 3.10 or 3.11 (3.11 is recommended: the end-to-end tes
 
    > If the build fails, run `pip install "cython<3"` and repeat the last command.
 
-4. Install maxATAC-v2 with `pip install git+https://github.com/MiraldiLab/maxATAC-v2.git@quant`.
+4. Install maxATAC-v2 with `pip install git+https://github.com/MiraldiLab/maxATAC.git@maxATAC-v2`.
 
 5. Test installation using `maxatac -h`.
 

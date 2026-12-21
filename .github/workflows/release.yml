@@ -9,7 +9,7 @@ name: Release
 #    data repository tag of the same name (`maxatac data --data_version <tag>`)
 # 2. Builds the sdist and wheel and checks their version matches the tag
 # 3. Once CI and both end-to-end tests pass, builds the Docker image from the tagged commit, checks the version
-#    inside it and pushes it to ghcr.io/<repository owner>/quant-maxatac:<version> (and :latest for final releases)
+#    inside it and pushes it to ghcr.io/<repository owner>/maxatac-v2:<version> (and :latest for final releases)
 # 4. Creates a GitHub Release with the packages, the e2e metrics and the image in the notes, and the benchmark
 #    files and constraints-py3.11.txt (the package versions the e2e test passed with) attached. a/b/rc tags (v2.0.0b2, v2.0.0rc1) are marked as pre-releases
 #
@@ -137,8 +137,8 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
-          echo "repo=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/quant-maxatac" >> "$GITHUB_OUTPUT"
-          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/quant-maxatac:${version}" >> "$GITHUB_OUTPUT"
+          echo "repo=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/maxatac-v2" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/maxatac-v2:${version}" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
 
