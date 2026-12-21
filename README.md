@@ -1,21 +1,27 @@
 <img width="2364" height="1253" alt="maxATAC_logo" src="https://user-images.githubusercontent.com/47329147/137503708-86d000ef-d6d4-4f75-99aa-39f8aab6dec5.png" />
 
-# maxATAC-v2: genome-scale quantitative transcription-factor binding prediction from ATAC-seq with deep neural networks
+# maxATAC: genome-scale transcription-factor binding prediction from ATAC-seq with deep neural networks
 
 [![Downloads](https://static.pepy.tech/personalized-badge/maxatac?period=total&units=international_system&left_color=black&right_color=blue&left_text=Downloads)](https://pepy.tech/project/maxatac) ![PyPI version](https://badge.fury.io/py/maxatac.svg)
 
 ## Introduction
 
-maxATAC-v2 is a Python package for **quantitative** Transcription Factor (TF) binding prediction from (sc)ATAC-seq signal and DNA sequence in *human* cell types. While the original [maxATAC models](https://doi.org/10.1371/journal.pcbi.1010863) predicted the *probability* that a TF is bound, maxATAC-v2 models are trained to regress the **TF ChIP-seq signal** itself, so predictions reflect binding *strength*, rather than a binary bound/unbound call. Predictions are made at 32bp resolution and work with both population-level (bulk) ATAC-seq and pseudobulk ATAC-seq profiles derived from single-cell (sc)ATAC-seq.
+maxATAC is a Python package for transcription factor (**TF**) binding prediction from ATAC-seq signal and DNA sequence in *human* cell types. maxATAC version 2 (**maxATAC-v2**), the most current software release, enables genome-wide prediction of ChIP-seq *signal* and thresholded (discrete) TFBS regions from population-level (bulk) ATAC-seq and pseudobulk single-cell (**sc**)ATAC-seq profiles.
+ 
+**The maxATAC-v2 models significantly outperform the maxATAC-v1 models**, due to:
 
-Major Changes from maxATAC v1:
+* **Improved and expanded training data** While the [maxATAC-v1 training data](https://zenodo.org/records/6761768) enabled model construction for 127 human TFs, the [maxATAC-v2 training data](location TBD) enables model construction for 144 human TFs. [New ChIP-seq and ATAC-seq data generation](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE361134) and curation efforts enabled construction of 19 new TF models (IRF8, KLF3, NFKB1, RBPJ, RUNX3, TP53, E2F1, E2F7, ELK4, KDM2B, PAX5, SOX2, STAT3, TBX3, TP73, ZBTB48, ZC3H8, ZHX1, ZNF75A) and enhancement of 38 "maxATAC-v1 TF" models. In addition, several ChIP-seq and ATAC-seq datasets used for maxATAC-v1 training were newly identified as low quality, contaminated or confounded by a cross-reactive antibody. While some datasets were replaced with high-quality data, maxATAC-v1 TFs CREM and ZNF143 are no longer included in the maxATAC-v2 release, due to removal of impacted ChIP-seq training data. 
+* **Improved modeling from ChIP-seq data** While the original [maxATAC-v1 models](https://doi.org/10.1371/journal.pcbi.1010863) were trained on TF ChIP-seq peak calls and predict TFBS *probability*, [maxATAC-v2 models](https://doi.org/TBD) were trained on *TF ChIP-seq signal* (linear foldchange (**LFC**)) tracks and predict TF ChIP-seq signal, leading to higher resolution and more accurate predictions. 
 
-* **Model Output:** A `softplus` output layer and a regression loss (`poissonnll` by default) replace the sigmoid/cross-entropy head. Training targets are the mean ChIP-seq signal per 32bp bin; see [`train`](./docs/readme/train.md).
-* **Prediction Tracks:** Predicted ChIP-seq signal (non-negative, unbounded), not 0–1 probabilities. Binary maxATAC v1 models can still run and output probabilities: `maxatac data` installs them in their own `models-v1/` folder, used with `--model_version v1` in calls to `maxatac predict`. The maxATAC-v2 models in `models-v2/` are the default.
-* **Peak Calls:** Still available. [`maxatac threshold`](./docs/readme/threshold.md) calibrates prediction-score thresholds against binary gold standards and writes a `<TF>_cross_celltype.tsv` table that [`maxatac predict`](./docs/readme/predict.md) and [`maxatac peaks`](./docs/readme/peaks.md) use to pick a cutoff for a target precision, recall, or F1.
-* **Benchmarking:** An additional quantitative mode (`maxatac benchmark --quant`) reports MAE, R², Pearson, and Spearman against a quantitative gold standard, alongside the original AUPRC analysis.
+Technical highlights of maxATAC-v2:
 
-> **maxATAC-v2 was trained and evaluated on data generated using the hg38 reference genome. The default paths and files that are used for each function  reference hg38 files. If you want to use maxATAC-v2 with any other species or reference, you will need to provide the appropriate chromosome sizes, blacklist, and `.2bit` files specific to your data.**
+* **maxATAC-v1 models are still available from the maxATAC-v2 software:** Due to improved performance, the maxATAC-v2 models are used for prediction by default, but the maxATAC-v1 models are still available using the maxATAC-v2 software. `maxatac data` installs trained maxATAC-v2 models in `models-v2/` and the maxATAC-v1 models in `models-v1/` folder. The maxATAC-v1 models can be accessed by `maxatac predict`  with `--model_version v1`. We recommend running the maxATAC-v1 models from the updated maxATAC-v2 software.
+* **maxATAC-v2 models:** In maxATAC-v2, a softplus output layer and Poisson negative loglikelihood loss function replace the final sigmoid output layer and cross-entropy loss head of the maxATAC-v1 models. Upstream deep convolutional neural networks (and training routines) are otherwise identical between maxATAC-v2 and maxATAC-v1. maxATAC-v2 training targets are the LFC ChIP-seq signal per 32bp bin, averaged across replicates (when available); see [`train`](./docs/readme/train.md).
+* **maxATAC-v2 prediction tracks:** maxATAC-v2 predicts LFC ChIP-seq signal, which is nonnegative and unbounded, while maxATAC-v1 predicts logistic scores, which range 0–1.
+* **maxATAC-v2 signal thresholding to identify discrete TFBS regions:** Mirroring maxATAC-v1, [`maxatac threshold`](./docs/readme/threshold.md) calibrates maxATAC-v2 ChIP-seq LFC signal predictions to tangible expected performance metrics (precision, recall, F1-score), estimated using validation performance. The calibration results are contained within a `<TF>_cross_celltype.tsv` look-up table, associated with each model (stored in `models-v2` alongside `.h5` files). [`maxatac predict`](./docs/readme/predict.md) and [`maxatac peaks`](./docs/readme/peaks.md) use the look-up table to select a cutoff for a target precision, recall or F1-score, resulting in discrete TFBS regions achieving that target threshold.
+* **Benchmarking:** An additional quantitative mode (`maxatac benchmark --quant`) reports genome-wide Pearson and MAE performance of predicted versus observed ChIP-seq signal, in addition to precision-recall of ChIP-seq peak regions.
+
+> **maxATAC-v2 was trained and evaluated on data generated using the hg38 reference genome, and, by default, paths point to reference hg38 files. maxATAC-v2 application to other species or reference requires user-supplied chromosome sizes, blacklist, and `.2bit` files.**
 
 ___
 
@@ -235,10 +241,16 @@ ___
 | [`variants`](./docs/readme/variants.md#Variants)      | Predict sequence-specific TF binding                                                             |
 ___
 
-## Publication
+## Publications
 
-The original maxATAC-v2 manuscript is available in [TBD](https://).
+The maxATAC-v2 manuscript is available from [TBD](https://).
 
 ```pre
-Akshata N. Rudrapatna, Faiz W. Rizvi, Xiaoting Chen, Phuc Nguyen, Molly Shook, Carmy Forney, Zi F. Yang, Daniella Lu, Omer Donmez, Andrew VonHandorf, Michael Kotliar, Adenike Shittu, Artem Barski, Makiko Iwafuchi, Minji Byun, Leah C. Kottyan, Matthew T. Weirauch, Emily R. Miraldi (2026) maxATAC-v2: quantitative modeling of ChIP-seq signal and new training data improve transcription factor binding prediction from ATAC-seq. [https://TBD]
+Akshata N. Rudrapatna*, Faiz W. Rizvi*, Xiaoting Chen*, Phuc Nguyen, Molly Shook, Carmy Forney, Zi F. Yang, Daniella Lu, Omer Donmez, Andrew VonHandorf, Michael Kotliar, Adenike Shittu, Artem Barski, Makiko Iwafuchi, Minji Byun, Leah C. Kottyan, Matthew T. Weirauch, Emily R. Miraldi (2026) maxATAC-v2: quantitative modeling of ChIP-seq signal and new training data improve transcription factor binding prediction from ATAC-seq. [https://TBD]
+```
+
+The maxATAC-v1 manuscript is available on [PLoS Computational Biology](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1010863). 
+
+```pre
+Tareian Cazares, Faiz W. Rizvi, Balaji Iyer, Xiaoting Chen, Michael Kotliar, Joseph A. Wayman, Anthony Bejjani, Omer Donmez, Benjamin Wronowski, Sreeja Parameswaran, Leah C. Kottyan, Artem Barski, Matthew T. Weirauch, VB Surya Prasath, Emily R. Miraldi (2023) maxATAC: Genome-scale transcription-factor binding prediction from ATAC-seq with deep neural networks. PLoS Comput Biol 19(1): e1010863. https://doi.org/10.1371/journal.pcbi.1010863
 ```
