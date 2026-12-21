@@ -70,7 +70,7 @@ setup(
     url="https://github.com/MiraldiLab/maxATAC",
     download_url="https://github.com/MiraldiLab/maxATAC",
     author="Akshata, Faiz, Xiaoting",
-    author_email="Akshata.Rudrapatna@cchmc.org, faizrizvi1993@gmail.com, Xiaoting.Chen@cchmc.org",
+    author_email="rudrapan@mail.uc.edu, faizrizvi1993@gmail.com, Xiaoting.Chen@cchmc.org",
     license="Apache-2.0",
     include_package_data=True,
     packages=find_packages(
