@@ -222,7 +222,7 @@ Afterwards, [`maxatac threshold`](./docs/readme/threshold.md) builds a calibrati
 
 ## Prediction bigWig file sizes 
 
-Each whole-genome prediction bigWig file is on the order of several hundred MB per TF, and the BED files ~60 MB. Thus, a complete set of maxATAC predictions (for 144 TFs) on a single bigWig signal track can require ~90 GB of space. The `rezoom` function can reduce the size of bigWig files by >80% at the cost of visualization (see the [`maxatac rezoom` documentation](./docs/readme/rezoom.md)).
+Each whole-genome prediction bigWig file is on the order of several hundred MB per TF, and the BED files ~60 MB. Thus, a complete set of maxATAC predictions (for 144 TFs) on a single bigWig signal track can require >100 GB of space. The `rezoom` function can reduce the size of bigWig files by >80% at the cost of visualization (see the [`maxatac rezoom` documentation](./docs/readme/rezoom.md)).
 
 > Note: it only makes sense to generate predictions for TFs expressed in your cell type / conditions of interest.
 
