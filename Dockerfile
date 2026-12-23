@@ -1,7 +1,7 @@
 #################################################################
 # maxATAC-v2 (CPU)
 #
-# Build:  docker build -t maxatac-v2 --build-arg MAXATAC_VERSION=2.0.1 .
+# Build:  docker build -t maxatac-v2 --build-arg MAXATAC_VERSION=2.0.2 .
 #         MAXATAC_VERSION is the release without its "v" (the git tag is not copied into the image). It decides
 #         which data tag `maxatac data` installs; without it the image is a development version and installs the
 #         latest data.

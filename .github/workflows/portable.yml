@@ -1,8 +1,8 @@
 name: Portable (AppImage)
 
 # Builds the Linux AppImage of a release: one executable file with Python, maxATAC-v2 and the tools it calls
-# (packaging/portable/linux). Run it by hand once a release exists, e.g. for tag v2.0.1:
-#   Actions -> Portable (AppImage) -> Run workflow -> tag: v2.0.1
+# (packaging/portable/linux). Run it by hand once a release exists, e.g. for tag v2.0.2:
+#   Actions -> Portable (AppImage) -> Run workflow -> tag: v2.0.2
 # It is not part of release.yml, so a problem here never blocks a release. With "upload" it attaches the
 # AppImage to the GitHub Release of that tag; without it, the AppImage is only a workflow artifact.
 
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to package, e.g. v2.0.1 (the release must exist for the constraints file)"
+        description: "Release tag to package, e.g. v2.0.2 (the release must exist for the constraints file)"
         required: true
       upload:
         description: "Attach the AppImage to the GitHub Release of the tag"

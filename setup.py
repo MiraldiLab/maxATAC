@@ -7,7 +7,7 @@ GIT_VERSION_FILE = os.path.join("maxatac", "git_version")
 HERE = os.path.abspath(os.path.dirname(__file__))
 
 # Version of an untagged commit. A development version makes `maxatac data` install the latest data
-DEV_VERSION = "2.0.1.dev0"
+DEV_VERSION = "2.0.2.dev0"
 
 
 def git(*args):
